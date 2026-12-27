@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'CI' }}
+
+jobs:
+  test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        if: runner.os == 'Linux'
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Position pack
+        if: runner.os == 'Linux'
+        run: npx tsx scripts/pack/verify.ts
+      - name: Build
+        run: npm run build
+      - name: Smoke test in a real window
+        if: runner.os == 'Windows'
+        run: npm run e2e
+      - name: Smoke test in a real window
+        if: runner.os == 'Linux'
+        # Ubuntu keeps programs from making the sandbox that Chromium needs.
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run -a npm run e2e
