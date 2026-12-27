@@ -85,7 +85,7 @@ const FINDERS: Record<MotifId, Finder> = {
     const s = steps[i];
     if (captured(s) < 3 || typeOf(s.before.b[s.to]) === "k") return null;
     if (legalTakers(s.after, s.to, s.after.turn).length) return null;
-    // Taking back is a trade, not a loose piece.
+    // Taking back is a trade, not a hanging piece.
     const prev = i > 0 ? steps[i - 1] : null;
     if (prev && prev.to === s.to && captured(prev)) return null;
     if (i === 0 && setup && setup.uci.slice(2, 4) === s.uci.slice(2, 4) && parseFen(setup.fenBefore).b[s.to]) return null;

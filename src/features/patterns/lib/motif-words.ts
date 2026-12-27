@@ -2,9 +2,9 @@ import { MOTIF_BY_ID } from "@/core/motifs/content";
 import type { MotifId, MotifSkill, Rung } from "@/core/types";
 import { lower } from "@/features/see/lib/words";
 
-/** "a fork", "a loose piece". */
+/** "a fork", "a hanging piece". */
 const NOUN: Record<MotifId, string> = {
-  hanging: "a loose piece", fork: "a fork", pin: "a pin", skewer: "a skewer", discovered: "a discovered attack", "double-check": "a double check",
+  hanging: "a hanging piece", fork: "a fork", pin: "a pin", skewer: "a skewer", discovered: "a discovered attack", "double-check": "a double check",
   "remove-defender": "a chance to remove the defender", deflection: "a deflection", attraction: "an attraction", trapped: "a trapped piece",
   "back-rank": "a back rank mate", intermezzo: "an in-between move", xray: "an x-ray", promotion: "a promotion",
 };

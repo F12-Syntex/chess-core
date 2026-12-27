@@ -177,7 +177,7 @@ describe("annotate", () => {
     expect(annotate("3rk3/8/8/3n4/8/8/8/3RK3 w - - 0 1", ["d1d5"], "hanging")).toBeNull();
   });
 
-  it("does not call taking back a loose piece", () => {
+  it("does not call taking back a hanging piece", () => {
     const setup = { fenBefore: "4k3/8/5n2/3N4/8/8/8/3RK3 b - - 0 1", uci: "f6d5" };
     const fen = "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 2";
     expect(annotate(fen, ["d1d5"], "hanging")).not.toBeNull();

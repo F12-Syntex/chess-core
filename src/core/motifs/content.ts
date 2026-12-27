@@ -4,7 +4,7 @@ import type { Motif, MotifId } from "../types";
 export const MOTIFS: Motif[] = [
   {
     id: "hanging",
-    name: "Loose piece",
+    name: "Hanging piece",
     idea: "A piece that nobody guards can simply be taken.",
     cue: "A piece standing alone, with no friendly piece or pawn looking at its square.",
     question: "Which of their pieces has nobody behind it, and can I reach it now?",

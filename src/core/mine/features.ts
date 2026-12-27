@@ -149,7 +149,7 @@ function targetWords(motif: MotifId, f: Features): string {
     case "discovered":
       return `the line opens on ${an(t[0])}`;
     case "hanging":
-      return `the loose piece is ${an(t[0])}`;
+      return `the hanging piece is ${an(t[0])}`;
     case "trapped":
       return `the caught piece is ${an(t[0])}`;
     case "remove-defender":
