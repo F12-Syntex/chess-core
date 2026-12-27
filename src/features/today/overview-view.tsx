@@ -28,7 +28,7 @@ export function OverviewView({ today: { plan, done, attempts } }: { today: Today
     const m = game && [...game.review!.moments].sort((a, b) => b.swing - a.swing)[0];
     if (!m) return null;
     const move = game.review!.moves[m.ply - 1];
-    return { game, fen: m.kind === "missed" ? move.fenBefore : move.fenAfter, x: explainMoment(move, m.kind) };
+    return { game, fen: m.kind === "missed" ? move.fenBefore : move.fenAfter, san: move.san, missed: m.kind === "missed", x: explainMoment(move, m.kind) };
   }, [games]);
 
   return (
@@ -53,7 +53,7 @@ export function OverviewView({ today: { plan, done, attempts } }: { today: Today
           <section>
             <h2 className="text-head">Then</h2>
             <ol className="mt-1.5">
-              {then.map(({ s, i }) => <li key={i} className="flex justify-between gap-3 py-1 text-ink-2"><span>{stepName(s)}</span><span className="tnum shrink-0 text-small text-ink-3">{stepMinutes(s, plan, attempts)} min</span></li>)}
+              {then.map(({ s, i }) => <li key={i} className="flex items-baseline justify-between gap-3 py-1 text-ink-2"><span>{stepName(s)}</span><span className="tnum shrink-0 text-small text-ink-3">{stepMinutes(s, plan, attempts)} min</span></li>)}
             </ol>
           </section>
         )}
@@ -64,7 +64,7 @@ export function OverviewView({ today: { plan, done, attempts } }: { today: Today
             </div>
             <div className="min-w-0">
               <h2 className="text-head">Biggest mistake in your last game</h2>
-              <p className="mt-1 text-small text-ink-2">{HABITS[mistake.x.habit]}</p>
+              <p className="mt-1 text-small text-ink-2">{mistake.x.prize && <>{mistake.missed ? `Instead of ${mistake.san} you could have won ${mistake.x.prize}. ` : `${mistake.san} lost ${mistake.x.prize}. `}</>}{HABITS[mistake.x.habit]}</p>
               <Link href={`/games/review/?id=${encodeURIComponent(mistake.game.id)}`} className="mt-1.5 inline-block rounded py-1 text-small font-medium underline decoration-line-strong underline-offset-[3px]">Go through it</Link>
             </div>
           </section>

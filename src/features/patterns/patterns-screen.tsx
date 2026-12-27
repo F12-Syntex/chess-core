@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { MOTIFS as ORDER, motifSkill } from "@/core/learn";
+import { MOTIF_PLURAL, MOTIFS as ORDER, motifSkill, toWorkOn } from "@/core/learn";
 import { MOTIF_BY_ID } from "@/core/motifs/content";
 import { useKeys } from "@/features/see/lib/use-keys";
 import { useAttempts, useSettings } from "@/platform/hooks";
@@ -15,14 +15,21 @@ export function PatternsScreen() {
   const attempts = useAttempts();
   const { settings, ready } = useSettings();
   useWindowTitle("Tactics");
-  useKeys({ Enter: () => router.push("/patterns/mixed/") });
   const skills = useMemo(() => attempts && new Map(ORDER.map((m) => [m, motifSkill(m, attempts)])), [attempts]);
+  const weakest = attempts && toWorkOn(attempts, 1)[0];
+  const first = weakest ? `/patterns/motif/?id=${weakest}&mode=ladder` : "/patterns/mixed/";
+  useKeys({ Enter: () => router.push(first) });
   return (
     <Page>
       <PageHeader
         title="Tactics"
         lead="Fourteen ideas. Learn each one from two positions, then follow it into positions that look less and less alike. A mixed set never says what to look for."
-        action={<ButtonLink href="/patterns/mixed/" variant="primary">Start a mixed set</ButtonLink>}
+        action={
+          <div className="flex shrink-0 gap-2">
+            {weakest && <ButtonLink href={first} variant="primary">Practise {MOTIF_PLURAL[weakest]}</ButtonLink>}
+            <ButtonLink href="/patterns/mixed/" variant={weakest ? "secondary" : "primary"}>{weakest ? "Mixed set" : "Start a mixed set"}</ButtonLink>
+          </div>
+        }
       />
       {!ready ? null : settings.tacticsLook === "pictures" ? <Pictures skills={skills} attempts={attempts} /> : <>
       {/* The axis only means something once a line is drawn. */}

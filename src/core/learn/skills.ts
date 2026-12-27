@@ -72,6 +72,12 @@ export function unlockedRung(motif: MotifId, attempts: Attempt[]): Rung {
   return rung;
 }
 
+/** Whether an idea is found once its name is given. One rule, so that no two screens disagree. */
+export function foundWhenTold(s: MotifSkill): boolean {
+  const told = s.accuracy[s.rung] ?? s.accuracy.filter((a) => a !== null).at(-1) ?? 0;
+  return told >= 0.6;
+}
+
 export function motifSkill(motif: MotifId, attempts: Attempt[]): MotifSkill {
   const list = solved(motif, attempts);
   const recent = [0, 1, 2, 3, 4].map((r) => list.filter((x) => x.rung === r).map((x) => x.a).slice(-WINDOW));

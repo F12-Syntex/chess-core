@@ -132,7 +132,7 @@ function Setup({ fen: fenParam, side: sideParam, structure: structureParam, wait
             <div className="flex items-start justify-between gap-5">
               <div>
                 <h2 className="text-head">Leave me chances</h2>
-                <p className="mt-1 text-small text-ink-2">Its mistakes more often allow {joinWords(aims.map((m) => MOTIF_PLURAL[m]))}, so you can use what you practise.</p>
+                <p className="mt-1 text-small text-ink-2">It leaves more {joinWords(aims.map((m) => MOTIF_PLURAL[m]))} for you to find.</p>
               </div>
               <Switch label="Leave me chances" checked={chances} onCheckedChange={setChances} />
             </div>
@@ -142,7 +142,7 @@ function Setup({ fen: fenParam, side: sideParam, structure: structureParam, wait
             </div>
             <div>
               <h2 className="mb-2.5 text-head">Start from</h2>
-              <Segmented label="Start from" className="w-full" options={[{ value: "start", label: "Move one" }, { value: "structure", label: "Pawn plan" }, { value: "fen", label: "Position" }]} value={from} onChange={setFrom} />
+              <Segmented label="Start from" className="w-full" options={[{ value: "start", label: "First move" }, { value: "structure", label: "Pawn plan" }, { value: "fen", label: "Position" }]} value={from} onChange={setFrom} />
               {from === "structure" && (
                 <motion.div {...rise} role="radiogroup" aria-label="Pawn plan" className="-mx-1 mt-3">
                   {STRUCTURES.map((s) => (

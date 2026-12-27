@@ -25,7 +25,7 @@ export function Pictures({ skills, attempts }: { skills: Map<MotifId, MotifSkill
   }, []);
   const work = attempts ? toWorkOn(attempts) : [];
   const rest = ORDER.filter((m) => !work.includes(m));
-  const grid = (list: MotifId[]) => (
+  const grid = (list: MotifId[], idea = false) => (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-6 gap-y-8">
       {list.map((m) => {
         const s = skills?.get(m), b = boards[m];
@@ -36,7 +36,7 @@ export function Pictures({ skills, attempts }: { skills: Map<MotifId, MotifSkill
               <span aria-hidden className="@container pointer-events-none mt-2 block aspect-square w-full overflow-hidden rounded-[10px] bg-well transition-transform duration-150 group-hover:-translate-y-0.5">
                 {b && <Board mini fen={b.fen} orientation={b.side} scene={b.scene} />}
               </span>
-              <span className="mt-2 block text-small text-ink-2">{(s && standing(s)) ?? MOTIF_BY_ID[m].idea}</span>
+              <span className="mt-2 block text-small text-ink-2">{(!idea && s && standing(s)) || MOTIF_BY_ID[m].idea}</span>
             </Link>
           </li>
         );
@@ -47,7 +47,7 @@ export function Pictures({ skills, attempts }: { skills: Map<MotifId, MotifSkill
   if (!work.length) return grid(rest);
   return (
     <>
-      <Section title="Work on these">{grid(work)}</Section>
+      <Section title="Work on these">{grid(work, true)}</Section>
       <Section title="The others">{grid(rest)}</Section>
     </>
   );

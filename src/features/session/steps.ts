@@ -23,7 +23,7 @@ export function stepName(step: SessionStep): string {
     case "mixed":
       return "Mixed positions";
     case "structure":
-      return `Pawns: ${STRUCTURES.find((s) => s.id === step.structure)?.name ?? "a structure"}`;
+      return `Pawn plan: ${STRUCTURES.find((s) => s.id === step.structure)?.name ?? "a structure"}`;
     case "playout":
       return "Play it out";
   }

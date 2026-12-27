@@ -1,3 +1,4 @@
+import { foundWhenTold } from "@/core/learn";
 import { MOTIF_BY_ID } from "@/core/motifs/content";
 import type { MotifId, MotifSkill, Rung } from "@/core/types";
 import { lower } from "@/features/see/lib/words";
@@ -20,12 +21,12 @@ export const STEP: Record<Rung, string> = {
 export function standing(s: MotifSkill): string | null {
   const known = s.accuracy.filter((a) => a !== null) as number[];
   if (!known.length) return null;
-  const told = s.accuracy[s.rung] ?? known.at(-1)!;
+  const told = foundWhenTold(s);
   if (s.unprompted !== null) {
     if (s.unprompted >= 0.75) return s.rung >= 3 ? "You find these without being told, even when nothing looks the same." : "You find these without being told. Now take them further away.";
-    return told >= 0.6 ? "You solve these when told, not yet when mixed." : "Still hard to see, told or not.";
+    return told ? "You solve these when told, not yet when mixed." : "Still hard to see, told or not.";
   }
-  if (s.rung === 0) return told >= 0.6 ? "Clear examples are going well." : "Still learning the clear examples.";
+  if (s.rung === 0) return told ? "Clear examples are going well." : "Still learning the clear examples.";
   if (s.rung >= 3) return "You solve these far from the first example. Not tested in a mixed set yet.";
   return "You solve these when the position changes a little. Not tested in a mixed set yet.";
 }

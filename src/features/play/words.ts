@@ -4,7 +4,7 @@ import type { Ending, EndReason } from "./chess";
 export function strengthWords(rating: number): string {
   if (rating < 800) return "Looks one move ahead and leaves pieces loose.";
   if (rating < 1100) return "Takes what is free and misses most forks.";
-  if (rating < 1400) return "Sees simple threats. Forks and pins still get through.";
+  if (rating < 1400) return "Sees simple threats and misses the second move of a plan.";
   if (rating < 1700) return "Punishes loose pieces and misses longer lines.";
   if (rating < 2000) return "Rarely gives a piece away. You need a plan.";
   if (rating < 2300) return "Sees deep. Small mistakes start to cost.";

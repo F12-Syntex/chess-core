@@ -34,14 +34,14 @@ export function PlanView({ today: { plan, done, attempts } }: { today: Today }) 
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-4">
                   <h2 className={cn(now ? "text-title" : "text-head", finished && "text-ink-3")}>{stepName(step)}{finished && <span className="sr-only">, finished</span>}</h2>
-                  {!finished && <span className="tnum shrink-0 text-small text-ink-3">{minutes[i]} min</span>}
+                  {!finished && !now && <span className="tnum shrink-0 text-small text-ink-3">{minutes[i]} min</span>}
                 </div>
                 {!finished && <p className="mt-1 max-w-[52ch] text-ink-2">{now ? stepTask(step) : step.reason}</p>}
                 {now && (
                   <>
                     <h3 className="mt-4 text-head">Why this one</h3>
                     <p className="mt-0.5 max-w-[52ch] text-ink-2">{step.reason}</p>
-                    <Button variant="primary" size="lg" className="mt-5" onClick={start}>{done.length ? "Continue" : "Start"}</Button>
+                    <Button variant="primary" size="lg" className="mt-5" onClick={start}>{`${done.length ? "Continue" : "Start"}, about ${minutes[i]} min`}</Button>
                   </>
                 )}
               </div>

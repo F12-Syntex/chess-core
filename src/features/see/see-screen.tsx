@@ -1,6 +1,6 @@
 "use client";
 import { useMemo } from "react";
-import { sightSkill } from "@/core/learn";
+import { DRILL_WHY, sightSkill } from "@/core/learn";
 import { SIGHT_DRILLS } from "@/core/sight";
 import type { Attempt, SightDrill } from "@/core/types";
 import { getLens } from "@/core/vision";
@@ -21,7 +21,7 @@ function pickNext(attempts: Attempt[]): { drill: SightDrill; why: string } {
   }));
   const untried = all.filter((x) => !x.last);
   if (untried.length === all.length) return { drill: all[0].drill, why: "Start with loose pieces, because most tactics begin there." };
-  if (untried.length) return { drill: untried[0].drill, why: `You have not tried ${lower(untried[0].drill.name)} yet.` };
+  if (untried.length) return { drill: untried[0].drill, why: DRILL_WHY[untried[0].drill.id] };
   const weak = all.filter((x) => (x.skill.score ?? 1) < 0.75).sort((a, b) => (a.skill.score ?? 1) - (b.skill.score ?? 1))[0];
   if (weak) return { drill: weak.drill, why: `${weak.drill.name} is your lowest lately, at ${Math.round((weak.skill.score ?? 0) * 100)} percent.` };
   const old = [...all].sort((a, b) => a.last - b.last)[0];

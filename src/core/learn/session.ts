@@ -1,7 +1,7 @@
 import type {
   Attempt, Color, GameRecord, LensId, MotifId, MotifSkill, Rung, SessionPlan, SessionStep, Settings, SightDrillId, SkillCard, SkillKey, StructureId,
 } from "../types";
-import { MOTIFS, median, motifSkill, nextRung, parseMotifKey, sightSkill } from "./skills";
+import { foundWhenTold, MOTIFS, median, motifSkill, nextRung, parseMotifKey, sightSkill } from "./skills";
 
 export interface PlayoutOption {
   fen: string;
@@ -43,6 +43,18 @@ export const MOTIF_PLURAL: Record<MotifId, string> = {
 const DRILL_NAME: Record<SightDrillId, string> = {
   loose: "spotting loose pieces", contact: "seeing what can be won", delta: "seeing what a move changed", escape: "finding escape squares",
   holes: "finding holes", line: "following moves in your head", rebuild: "rebuilding positions", skeleton: "reading the pawns",
+};
+
+/** What each drill fixes in a real game. */
+export const DRILL_WHY: Record<SightDrillId, string> = {
+  loose: "Most tactics start with a piece nobody is protecting.",
+  contact: "Many games turn on a capture that was there and nobody counted.",
+  delta: "Pieces are often lost to a threat that the last move just made.",
+  escape: "A piece with nowhere to go can be won, and so can yours.",
+  holes: "A square no pawn can guard is a home for a knight.",
+  line: "To plan ahead you have to see the board after the moves, not before them.",
+  rebuild: "Remembering a position in groups leaves more time to think.",
+  skeleton: "The pawns show which side to play on when there is no tactic.",
 };
 
 /** Minutes one item takes, before the user's own pace is known. */
@@ -104,7 +116,7 @@ function sightStep(count: number, now: number, attempts: Attempt[], cards: Skill
   }
   if (skills.every((s) => !s.attempts)) return step("loose", "Most tactics start with a piece nobody is protecting, so begin by seeing those.");
   const fresh = skills.find((s) => !s.attempts);
-  if (fresh) return step(fresh.drill, `You have not tried ${DRILL_NAME[fresh.drill]} yet.`);
+  if (fresh) return step(fresh.drill, DRILL_WHY[fresh.drill]);
   const due = cards.filter((c) => c.key.startsWith("sight:") && c.due <= now).sort((a, b) => a.due - b.due)[0];
   const weak = skills.filter((s) => s.score !== null && s.attempts >= 4 && s.score < 0.7 && s.drill !== lastDrill).sort((a, b) => a.score! - b.score!)[0];
   if (weak) return step(weak.drill, `You score ${Math.round(weak.score! * 100)} percent at ${DRILL_NAME[weak.drill]}, your lowest lately.`);
@@ -167,7 +179,7 @@ function why(motif: MotifId, s: MotifSkill, own: Attempt[], back: boolean): stri
   const prompted = told.length >= 4 ? told.filter((a) => a.correct).length / told.length : null;
   if (back) return `The last few ${them} were too far from the first example, so take one step back and rebuild the picture.`;
   if (s.unprompted !== null && s.unprompted < 0.75) {
-    const lead = prompted !== null && prompted > s.unprompted ? `You find ${them} when told, but miss` : `With ${them}, you miss`;
+    const lead = prompted !== null && prompted > s.unprompted && foundWhenTold(s) ? `You find ${them} when told, but miss` : `With ${them}, you miss`;
     return `${lead} ${inTen(1 - s.unprompted)} in 10 when nobody says they are there.`;
   }
   const here = s.accuracy[s.rung];
