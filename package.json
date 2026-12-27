@@ -1,17 +1,25 @@
 {
   "name": "chess-core",
   "productName": "Chess Core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Learn to see chess: perception, transfer and structure training with Stockfish.",
   "private": true,
   "license": "GPL-3.0-or-later",
   "author": "F12-Syntex",
   "main": "electron/dist/main.js",
   "scripts": {
-    "dev": "next dev -p 3210",
-    "build": "next build",
+    "dev": "npm run build:electron && concurrently -k -s first -n web,app \"npm run dev:web\" \"wait-on http-get://localhost:3210 && electron . --dev\"",
+    "dev:web": "node scripts/copy-engine.mjs && next dev -p 3210",
+    "build": "npm run build:web && npm run build:electron",
+    "build:web": "node scripts/copy-engine.mjs && next build",
+    "build:electron": "node scripts/build-electron.mjs",
+    "start": "electron .",
+    "dist": "npm run build && electron-builder --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "pack:data": "node scripts/pack-data.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node tests/e2e/smoke.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",

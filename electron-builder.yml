@@ -1,0 +1,75 @@
+appId: com.f12syntex.chesscore
+productName: Chess Core
+copyright: Copyright 2026 F12-Syntex. GPL-3.0-or-later.
+
+directories:
+  output: release
+  buildResources: build
+
+# The renderer is fully bundled in out/ and the main process in electron/dist,
+# so nothing from node_modules ships. That also keeps the 200 MB of unused engines out.
+files:
+  - electron/dist/**
+  - out/**
+  - package.json
+  - "!node_modules{,/**}"
+  - "!**/*.map"
+
+asar: true
+publish: null
+npmRebuild: false
+nodeGypRebuild: false
+electronLanguages:
+  - en-US
+
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+win:
+  icon: public/brand/cut-knight-icon-dark.ico
+  target:
+    - target: nsis
+      arch: x64
+    - target: portable
+      arch: x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  packElevateHelper: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Chess Core
+  installerIcon: public/brand/cut-knight-icon-dark.ico
+  uninstallerIcon: public/brand/cut-knight-icon-dark.ico
+  license: build/license.txt
+  # Saved progress stays when the app is removed.
+  deleteAppDataOnUninstall: false
+  artifactName: Chess-Core-Setup-${version}.${ext}
+
+portable:
+  artifactName: Chess-Core-Portable-${version}.${ext}
+
+mac:
+  category: public.app-category.board-games
+  icon: public/brand/cut-knight-icon-dark.png
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+
+linux:
+  category: Game
+  icon: public/brand/cut-knight-icon-dark.png
+  executableName: chess-core
+  target:
+    - target: AppImage
+      arch: x64
