@@ -4,7 +4,7 @@
  * On a server without a display: xvfb-run -a npm run e2e
  */
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -96,6 +96,14 @@ try {
     assert.equal(d.controls, controls[d.platform]);
     assert.equal(d.maximised, false);
     assert.equal(d.node, "undefinedundefined");
+    if (d.platform === "win32") {
+      // The system draws the buttons over our title bar, at our height.
+      const overlay = await page.evaluate(() => {
+        const o = navigator.windowControlsOverlay;
+        return [o.visible, o.getTitlebarAreaRect().height];
+      });
+      assert.deepEqual(overlay, [true, 44]);
+    }
     assert.match(d.version, /^\d+\.\d+\.\d+$/);
     return `${d.platform}, ${d.controls}, ${d.version}`;
   });
@@ -108,6 +116,27 @@ try {
     await page.waitForFunction(() => !matchMedia("(prefers-color-scheme: dark)").matches);
     assert.equal(await dark(), false);
     await page.evaluate(() => window.desktop.setTheme("system"));
+  });
+
+  await check("automation", async () => {
+    const r = await page.evaluate(async (json) => {
+      const b = window.desktop;
+      const message = (p) => p.then(() => "no error", (e) => e.message);
+      return {
+        update: await new Promise((resolve) => b.onUpdate(resolve)),
+        backup: [await b.autoBackup(json), await b.autoBackup("junk")],
+        // Refused before any request is made.
+        user: await message(b.fetchGames({ site: "lichess", user: "../admin" })),
+        site: await message(b.fetchGames({ site: "example.com", user: "abc" })),
+      };
+    }, JSON.stringify({ format: "chess-core", version: 1, attempts: [{}], games: [] }));
+    assert.deepEqual(r, {
+      update: { status: "unsupported" },
+      backup: [true, false],
+      user: "That is not a valid Lichess name.",
+      site: "Unknown site.",
+    });
+    assert.equal((await readdir(path.join(profile, "backups"))).length, 1);
   });
 
   await check("stays on the app", async () => {

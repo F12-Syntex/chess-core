@@ -84,7 +84,13 @@ export function contentSecurityPolicy(scriptHashes: string[] = []): string {
   ].join("; ");
 }
 
-const EXTERNAL_HOSTS = ["lichess.org", "github.com", "stockfishchess.org"];
+const EXTERNAL_HOSTS = [
+  "lichess.org",
+  "database.lichess.org",
+  "github.com",
+  "stockfishchess.org",
+  "creativecommons.org",
+];
 
 export function isAllowedExternal(url: string): boolean {
   let u: URL;

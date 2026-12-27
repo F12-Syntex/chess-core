@@ -47,6 +47,9 @@ describe("external links", () => {
   it.each([
     ["https://lichess.org/training", true],
     ["https://www.github.com/x", true],
+    ["https://database.lichess.org/#puzzles", true],
+    ["https://creativecommons.org/licenses/by-sa/4.0/", true],
+    ["https://api.lichess.org/", false],
     ["http://lichess.org", false],
     ["https://lichess.org.evil.com", false],
     ["https://evil.com/?lichess.org", false],

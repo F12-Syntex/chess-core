@@ -31,6 +31,20 @@ export interface WindowState {
 
 export type DesktopCommand = "settings" | "import";
 
+export type GameSite = "lichess" | "chesscom";
+
+export interface UpdateState {
+  /**
+   * unsupported: this copy does not update itself (browser, development, portable, macOS, Linux).
+   * ready: downloaded, installs by itself when the app is closed.
+   * failed: usually offline. It tries again on its own.
+   */
+  status: "unsupported" | "off" | "idle" | "checking" | "downloading" | "ready" | "failed";
+  /** The new version, while downloading or ready. */
+  version?: string;
+  percent?: number;
+}
+
 export interface DesktopBridge {
   isDesktop: boolean;
   platform: "win32" | "darwin" | "linux" | "web";
@@ -52,6 +66,18 @@ export interface DesktopBridge {
   savePgn(name: string, text: string): Promise<boolean>;
   exportData(json: string): Promise<boolean>;
   importData(): Promise<string | null>;
+  /** Calls back at once with the current state, then on every change. Returns an unsubscribe function. */
+  onUpdate(cb: (state: UpdateState) => void): () => void;
+  /** On by default. Remembered by the desktop shell, not in `Settings`. Read it back through `onUpdate`: "off". */
+  setAutoUpdate(on: boolean): void;
+  /** Writes today's backup from `exportAll()`. Use `useAutoBackup` instead of calling this. */
+  autoBackup(json: string): Promise<boolean>;
+  /**
+   * PGN text of public games after `since` (milliseconds), oldest first and at most 200, so ask again
+   * from the last one until nothing comes. Without `since`, the latest 50. Empty when there is nothing new.
+   * Overlap is harmless: `addGames` skips games it knows. Rejects with a sentence that can be shown.
+   */
+  fetchGames(request: { site: GameSite; user: string; since?: number }): Promise<string>;
   /** Opens an allowed https link in the browser. */
   openExternal(url: string): Promise<boolean>;
 }
@@ -126,6 +152,13 @@ const browserFallback: DesktopBridge = {
   exportData: (json) =>
     download(`chess-core-${new Date().toISOString().slice(0, 10)}.json`, json, "application/json"),
   importData: () => pickFile(".json"),
+  onUpdate(cb) {
+    cb({ status: "unsupported" });
+    return noop;
+  },
+  setAutoUpdate: noop,
+  autoBackup: () => Promise.resolve(false),
+  fetchGames: () => Promise.reject(new Error("Games can only be fetched in the desktop app.")),
   openExternal(url) {
     window.open(url, "_blank", "noopener,noreferrer");
     return Promise.resolve(true);

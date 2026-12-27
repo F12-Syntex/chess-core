@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
-import type { DesktopBridge, DesktopCommand, WindowState } from "../src/platform/desktop";
+import type { DesktopBridge, DesktopCommand, UpdateState, WindowState } from "../src/platform/desktop";
 import { CH } from "./channels";
 
 function subscribe<T>(channel: string, cb: (value: T) => void): () => void {
@@ -8,6 +8,32 @@ function subscribe<T>(channel: string, cb: (value: T) => void): () => void {
   return () => {
     ipcRenderer.removeListener(channel, listener);
   };
+}
+
+/** Current value first, then every change. */
+function watch<T>(get: string, channel: string, cb: (value: T) => void): () => void {
+  let settled = false;
+  const off = subscribe<T>(channel, (value) => {
+    settled = true;
+    cb(value);
+  });
+  void ipcRenderer.invoke(get).then((value: T) => {
+    if (!settled) cb(value);
+  });
+  return () => {
+    settled = true;
+    off();
+  };
+}
+
+/** Electron wraps errors from the main process in its own words. Screens want only the sentence. */
+async function ask<T>(channel: string, ...args: unknown[]): Promise<T> {
+  try {
+    return (await ipcRenderer.invoke(channel, ...args)) as T;
+  } catch (error) {
+    const text = error instanceof Error ? error.message : String(error);
+    throw new Error(text.replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, ""));
+  }
 }
 
 const version =
@@ -25,28 +51,18 @@ const bridge: DesktopBridge = {
   toggleMaximise: () => ipcRenderer.send(CH.toggleMaximise),
   close: () => ipcRenderer.send(CH.close),
   isMaximised: async () => ((await ipcRenderer.invoke(CH.getState)) as WindowState).maximised,
-  onWindowState(cb) {
-    let live = true;
-    let changed = false;
-    const off = subscribe<WindowState>(CH.state, (s) => {
-      changed = true;
-      cb(s);
-    });
-    void ipcRenderer.invoke(CH.getState).then((s: WindowState) => {
-      if (live && !changed) cb(s);
-    });
-    return () => {
-      live = false;
-      off();
-    };
-  },
+  onWindowState: (cb) => watch<WindowState>(CH.getState, CH.state, cb),
   onCommand: (cb) => subscribe<DesktopCommand>(CH.command, cb),
   setTheme: (theme, colors) => ipcRenderer.send(CH.theme, theme, colors),
-  openPgn: () => ipcRenderer.invoke(CH.openPgn),
-  savePgn: (name, text) => ipcRenderer.invoke(CH.savePgn, name, text),
-  exportData: (json) => ipcRenderer.invoke(CH.exportData, json),
-  importData: () => ipcRenderer.invoke(CH.importData),
-  openExternal: (url) => ipcRenderer.invoke(CH.openExternal, url),
+  openPgn: () => ask(CH.openPgn),
+  savePgn: (name, text) => ask(CH.savePgn, name, text),
+  exportData: (json) => ask(CH.exportData, json),
+  importData: () => ask(CH.importData),
+  onUpdate: (cb) => watch<UpdateState>(CH.getUpdate, CH.update, cb),
+  setAutoUpdate: (on) => ipcRenderer.send(CH.autoUpdate, on),
+  autoBackup: (json) => ask(CH.autoBackup, json),
+  fetchGames: (request) => ask(CH.fetchGames, request),
+  openExternal: (url) => ask(CH.openExternal, url),
 };
 
 contextBridge.exposeInMainWorld("desktop", bridge);

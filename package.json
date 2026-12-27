@@ -1,7 +1,7 @@
 {
   "name": "chess-core",
   "productName": "Chess Core",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Learn to see chess: perception, transfer and structure training with Stockfish.",
   "private": true,
   "license": "GPL-3.0-or-later",
@@ -49,6 +49,7 @@
     "concurrently": "^10.1.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
+    "electron-updater": "6.8.11",
     "esbuild": "^0.28.2",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",

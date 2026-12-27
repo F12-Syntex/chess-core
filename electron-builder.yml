@@ -16,7 +16,11 @@ files:
   - "!**/*.map"
 
 asar: true
-publish: null
+# Written into the app as app-update.yml. Uploading is done by release.yml, never from here.
+publish:
+  provider: github
+  owner: F12-Syntex
+  repo: chess-core
 npmRebuild: false
 nodeGypRebuild: false
 electronLanguages:
@@ -52,6 +56,7 @@ nsis:
   license: build/license.txt
   # Saved progress stays when the app is removed.
   deleteAppDataOnUninstall: false
+  # No spaces: GitHub renames files that have them, and then updates cannot find the installer.
   artifactName: Chess-Core-Setup-${version}.${ext}
 
 portable:

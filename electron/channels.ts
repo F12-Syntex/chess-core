@@ -11,5 +11,10 @@ export const CH = {
   savePgn: "file:save-pgn",
   exportData: "file:export-data",
   importData: "file:import-data",
+  getUpdate: "update:get",
+  update: "update:state",
+  autoUpdate: "update:auto",
+  autoBackup: "file:auto-backup",
+  fetchGames: "games:fetch",
   openExternal: "app:open-external",
 } as const;

@@ -16,6 +16,7 @@ import {
   type IpcMainInvokeEvent,
   type MenuItemConstructorOptions,
 } from "electron";
+import { autoUpdater } from "electron-updater";
 import {
   TITLE_BAR_HEIGHT,
   type ChromeColors,
@@ -33,7 +34,10 @@ import {
   isAllowedExternal,
   mimeType,
 } from "./assets";
+import { writeBackup } from "./backups";
 import { CH } from "./channels";
+import { GAME_HOSTS, GameFetcher } from "./games";
+import { Updates } from "./updates";
 import { fitBounds, JsonFile, MIN_HEIGHT, MIN_WIDTH, type Rect } from "./window-state";
 
 const DEV = !app.isPackaged && process.argv.includes("--dev");
@@ -53,11 +57,13 @@ interface SavedShell {
   maximised: boolean;
   theme: ThemeChoice;
   colors: { light: ChromeColors; dark: ChromeColors };
+  autoUpdate: boolean;
 }
 
 let win: BrowserWindow | null = null;
 let saved: SavedShell;
 let store: JsonFile<SavedShell>;
+let updates: Updates;
 
 /* ------------------------------ protocol ------------------------------ */
 
@@ -146,6 +152,20 @@ function lockDownSession(): void {
   ses.setPermissionRequestHandler((_wc, permission, done) => done(allowed.has(permission)));
   ses.setPermissionCheckHandler((_wc, permission) => allowed.has(permission));
   ses.setSpellCheckerEnabled(false);
+}
+
+/**
+ * Game downloads get a session of their own, in memory, that can reach two hosts and nothing else.
+ * The window's session stays closed.
+ */
+function gameFetcher(): GameFetcher {
+  const ses = session.fromPartition("games", { cache: false });
+  ses.setUserAgent(`ChessCore/${app.getVersion()}`);
+  ses.webRequest.onBeforeRequest((details, done) => {
+    const { protocol: scheme, host } = new URL(details.url);
+    done({ cancel: scheme !== "https:" || !GAME_HOSTS.includes(host) });
+  });
+  return new GameFetcher({ fetch: (url, init) => ses.fetch(url, init) });
 }
 
 function openExternal(url: string): boolean {
@@ -389,10 +409,18 @@ function handle(channel: string, handler: (...args: unknown[]) => unknown): void
   });
 }
 
-async function openText(title: string, name: string, extensions: string[]): Promise<string | null> {
+const backupDir = () => path.join(app.getPath("userData"), "backups");
+
+async function openText(
+  title: string,
+  name: string,
+  extensions: string[],
+  defaultPath?: string,
+): Promise<string | null> {
   if (!win) return null;
   const picked = await dialog.showOpenDialog(win, {
     title,
+    ...(defaultPath ? { defaultPath } : {}),
     properties: ["openFile"],
     filters: [{ name, extensions }],
   });
@@ -451,7 +479,22 @@ function registerIpc(): void {
   });
 
   handle(CH.openPgn, () => openText("Import games", "Chess games", ["pgn", "txt"]));
-  handle(CH.importData, () => openText("Restore a backup", "Chess Core backup", ["json"]));
+  handle(CH.importData, async () => {
+    const kept = await fs.access(backupDir()).then(() => true, () => false);
+    return openText("Restore a backup", "Chess Core backup", ["json"], kept ? backupDir() : undefined);
+  });
+  handle(CH.autoBackup, (json) => writeBackup(backupDir(), json));
+
+  const games = gameFetcher();
+  handle(CH.fetchGames, (request) => games.fetchGames(request));
+
+  handle(CH.getUpdate, () => updates.current);
+  on(CH.autoUpdate, (enabled) => {
+    if (typeof enabled !== "boolean") return;
+    saved.autoUpdate = enabled;
+    updates.setEnabled(enabled);
+    saveShell();
+  });
   handle(CH.savePgn, (name, text) =>
     saveText(typeof name === "string" ? name : "game", text, "Chess games", "pgn"),
   );
@@ -501,6 +544,7 @@ if (!app.requestSingleInstanceLock()) {
       theme: read.theme === "light" || read.theme === "dark" ? read.theme : "system",
       colors:
         isColors(read.colors?.light) && isColors(read.colors?.dark) ? read.colors : DEFAULT_COLORS,
+      autoUpdate: read.autoUpdate !== false,
     };
     nativeTheme.themeSource = saved.theme;
     nativeTheme.on("updated", applyChrome);
@@ -509,6 +553,12 @@ if (!app.requestSingleInstanceLock()) {
     if (DEV) await waitForDevServer();
     else serveApp();
     Menu.setApplicationMenu(buildMenu());
+    // Releases only carry the Windows installer. The portable copy has nothing to install over.
+    const canUpdate =
+      app.isPackaged && process.platform === "win32" && !process.env.PORTABLE_EXECUTABLE_FILE;
+    updates = new Updates(canUpdate ? autoUpdater : null, saved.autoUpdate, (state) => {
+      if (win && !win.isDestroyed()) win.webContents.send(CH.update, state);
+    });
     registerIpc();
     createWindow();
 
