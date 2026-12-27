@@ -14,14 +14,17 @@ const PawnIcon = () => (
 
 export const NAV = [
   { href: "/", label: "Today", icon: <SunHorizon size={19} />, group: 0 },
-  { href: "/see/", label: "See", icon: <Eye size={19} />, group: 1 },
-  { href: "/patterns/", label: "Patterns", icon: <Shapes size={19} />, group: 1 },
-  { href: "/structures/", label: "Structures", icon: <LensIcon id="skeleton" size={19} />, group: 1 },
+  { href: "/see/", label: "Board vision", icon: <Eye size={19} />, group: 1 },
+  { href: "/patterns/", label: "Tactics", icon: <Shapes size={19} />, group: 1 },
+  { href: "/structures/", label: "Pawn plans", icon: <LensIcon id="skeleton" size={19} />, group: 1 },
   { href: "/play/", label: "Play", icon: <PawnIcon />, group: 2 },
   { href: "/games/", label: "Games", icon: <Notebook size={19} />, group: 2 },
   { href: "/progress/", label: "Progress", icon: <ChartLineUp size={19} />, group: 2 },
   { href: "/settings/", label: "Settings", icon: <GearSix size={19} />, group: 3 },
 ];
+
+/** Says what each group is for. */
+const GROUPS = ["", "Practise one skill", "Play and look back", ""];
 
 export function Sidebar({ collapsed }: { collapsed: boolean }) {
   const path = usePathname() ?? "/";
@@ -30,7 +33,9 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
   return (
     <nav aria-label="Main" className="flex shrink-0 flex-col gap-4 px-2.5 pb-3 pt-1 transition-[width] duration-300 ease-out-soft" style={{ width: "var(--sidebar-w)" }}>
       {groups.map((items, g) => (
-        <ul key={g} className={cn("flex flex-col gap-0.5", g === 3 && "mt-auto")}>
+        <div key={g} className={cn(g === 3 && "mt-auto")}>
+        {GROUPS[g] && !collapsed && <p id={`nav-${g}`} className="truncate px-[9px] pb-1 text-tiny font-medium text-ink-2">{GROUPS[g]}</p>}
+        <ul aria-labelledby={GROUPS[g] && !collapsed ? `nav-${g}` : undefined} className="flex flex-col gap-0.5">
           {items.map((n) => {
             const on = active(n.href);
             return (
@@ -47,6 +52,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
             );
           })}
         </ul>
+        </div>
       ))}
     </nav>
   );

@@ -11,7 +11,7 @@ import { useKeys } from "../play/use-keys";
 export function StructuresScreen() {
   const router = useRouter();
   const cards = useCards();
-  useWindowTitle("Structures");
+  useWindowTitle("Pawn plans");
   const card = (id: string) => cards?.find((c) => c.key === `structure:${id}`);
   // Something new first, then whatever is due the longest.
   const next = cards && (STRUCTURES.find((s) => !card(s.id)) ?? [...STRUCTURES].sort((a, b) => card(a.id)!.due - card(b.id)!.due)[0]);
@@ -21,7 +21,7 @@ export function StructuresScreen() {
   return (
     <Page width={1000}>
       <PageHeader
-        title="Structures"
+        title="Pawn plans"
         lead="Pieces come and go, the pawns stay. Know the picture and you know the plan."
         action={href && next && <ButtonLink variant="primary" href={href} title={next.name}>{done === STRUCTURES.length ? "Go over one again" : done ? "Study the next one" : "Start with the first"}</ButtonLink>}
       />

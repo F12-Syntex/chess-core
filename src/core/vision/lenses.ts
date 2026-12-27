@@ -154,11 +154,11 @@ const lens = (id: LensId, key: string, name: string, question: string, draw: (b:
 export const LENSES: Lens[] = [
   lens("control", "1", "Control", "Whose square is this?", control),
   lens("loose", "2", "Loose pieces", "What has nobody looking after it?", (b, me) => ({ marks: looseMarks(looseness(b), me), lines: [] })),
-  lens("tension", "3", "Tension", "What can be taken right now, and who comes out ahead?", tension),
+  lens("tension", "3", "Captures", "What can be taken right now, and who comes out ahead?", tension),
   lens("lines", "4", "Lines", "What stands behind the first piece on this line?", (b, me) => drawLines(b, sliderLines(b), me)),
   lens("holes", "5", "Holes", "Which squares can no pawn ever defend again?", holesScene),
   lens("king", "6", "King", "Where could this king run, and who is already looking at it?", kingScene),
-  lens("skeleton", "7", "Skeleton", "What do the pawns look like on their own?", skeleton),
+  lens("skeleton", "7", "Pawns", "What do the pawns look like on their own?", skeleton),
 ];
 
 export function getLens(id: LensId): Lens {
@@ -189,10 +189,7 @@ export function describeLens(id: LensId, fen: string, perspective: Color): strin
       const mine = f.filter((v) => v > 0.15).length;
       const theirs = f.filter((v) => v < -0.15).length;
       if (!mine && !theirs) return "No squares are controlled by either side.";
-      const wing = (from: number, to: number) => f.reduce((n, v, i) => (fileOf(i) >= from && fileOf(i) <= to ? n + v : n), 0);
-      const sides: [string, number][] = [["queenside", wing(0, 2)], ["centre", wing(3, 4)], ["kingside", wing(5, 7)]];
-      const best = sides.reduce((a, x) => (x[1] > a[1] ? x : a));
-      return `You control ${mine} squares and they control ${theirs}${best[1] > 1 ? `, and your grip is firmest on the ${best[0]}` : ""}.`;
+      return `Blue is yours, orange is theirs. You hold ${mine} squares and they hold ${theirs}.`;
     }
     case "loose": {
       const list = looseness(b).sort((x, y) => y.loss - x.loss || VALUE[y.piece.type] - VALUE[x.piece.type]);

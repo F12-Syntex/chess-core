@@ -18,10 +18,10 @@ import { TitleBar } from "./title-bar";
 const CHROME = { light: { background: "#f2f3f5", symbol: "#4a4f5a" }, dark: { background: "#101215", symbol: "#b9bec8" } };
 
 const FIND: PaletteItem[] = [
-  { group: "Ways to look", label: "All seven lenses", href: "/see/explore/", hint: "On any position", icon: <LensIcon id="control" /> },
-  ...SIGHT_DRILLS.map((d) => ({ group: "Ways to look", label: d.name, href: `/see/drill/?id=${d.id}`, icon: <LensIcon id={d.lens} /> })),
-  ...MOTIFS.map((m) => ({ group: "Patterns", label: m.name, href: `/patterns/motif/?id=${m.id}`, icon: <Shapes size={18} /> })),
-  ...STRUCTURES.map((s) => ({ group: "Structures", label: s.name, hint: s.arises[0], href: `/structures/study/?id=${s.id}`, keywords: s.arises, icon: <LensIcon id="skeleton" /> })),
+  { group: "Board vision", label: "All seven lenses", href: "/see/explore/", hint: "On any position", icon: <LensIcon id="control" /> },
+  ...SIGHT_DRILLS.map((d) => ({ group: "Board vision", label: d.name, href: `/see/drill/?id=${d.id}`, icon: <LensIcon id={d.lens} /> })),
+  ...MOTIFS.map((m) => ({ group: "Tactics", label: m.name, href: `/patterns/motif/?id=${m.id}`, icon: <Shapes size={18} /> })),
+  ...STRUCTURES.map((s) => ({ group: "Pawn plans", label: s.name, hint: s.arises[0], href: `/structures/study/?id=${s.id}`, keywords: s.arises, icon: <LensIcon id="skeleton" /> })),
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

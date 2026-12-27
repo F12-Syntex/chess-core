@@ -22,7 +22,7 @@ export function StudyScreen() {
   if (!id || !(id in STRUCTURE_BY_ID)) {
     return (
       <Page>
-        <PageHeader title="Structures" />
+        <PageHeader title="Pawn plans" />
         <Empty title="There is no structure by that name" action={<ButtonLink href="/structures/" variant="primary">See all twelve</ButtonLink>} />
       </Page>
     );
@@ -34,5 +34,5 @@ function Study({ id }: { id: StructureId }) {
   const router = useRouter();
   const [progress, setProgress] = useState(0);
   useWindowTitle(STRUCTURE_BY_ID[id].name, progress);
-  return <StructureStudy id={id} onProgress={setProgress} onDone={() => router.push("/structures/")} back={<BackLink href="/structures/">Structures</BackLink>} />;
+  return <StructureStudy id={id} onProgress={setProgress} onDone={() => router.push("/structures/")} back={<BackLink href="/structures/">Pawn plans</BackLink>} />;
 }

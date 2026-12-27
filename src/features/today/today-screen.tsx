@@ -1,19 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import type { LensId } from "@/core/types";
-import { describeLens, getLens } from "@/core/vision";
+import { useState } from "react";
 import { Welcome } from "@/features/onboarding/welcome";
-import { minutesLeft, nextStep, stepMinutes } from "@/features/session/steps";
+import { stepTask } from "@/features/session/guide";
+import { nextStep, stepMinutes, stepName } from "@/features/session/steps";
 import { StepRow } from "@/features/session/step-row";
 import { useKeys } from "@/features/session/use-keys";
 import { useToday, type Today } from "@/features/session/use-today";
-import { useSettings } from "@/platform/hooks";
+import { useSessions, useSettings } from "@/platform/hooks";
 import { Board } from "@/ui/board";
-import { Button, ButtonLink, LENS_ITEMS, LensDock, Panel, Stage } from "@/ui/kit";
+import { Button, Panel, Stage } from "@/ui/kit";
 import { useWindowTitle } from "@/ui/shell/title-store";
-import { useDayPosition } from "./position";
+import { useExample } from "./example";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -34,57 +33,66 @@ function Loaded() {
 
 function TodayView({ today }: { today: Today }) {
   const router = useRouter();
-  const { plan, done, attempts, date } = today;
-  const position = useDayPosition(date, today.games);
-  const [chosen, setChosen] = useState<string | null>();
-  const [flipped, setFlipped] = useState(false);
-
+  const sessions = useSessions();
+  const { plan, done, attempts } = today;
   const next = nextStep(plan, done);
-  const start = () => router.push("/session/");
-  useKeys({ enter: next >= 0 && start, f: () => setFlipped((f) => !f) });
+  const step = next >= 0 ? plan.steps[next] : null;
+  const example = useExample(step);
+  const start = () => router.push(step ? "/session/" : "/play/");
+  useKeys({ enter: start });
 
-  const fen = position?.fen ?? START;
-  const side = position?.side ?? "w";
-  const lens = chosen === undefined ? (position?.lens ?? null) : chosen;
-  const scene = useMemo(() => (lens ? getLens(lens as LensId).compute(fen, side) : undefined), [lens, fen, side]);
-  const day = new Date(`${date}T12:00:00`);
-  const left = minutesLeft(plan, done, attempts);
+  const minutes = (i: number) => stepMinutes(plan.steps[i], plan, attempts);
+  const isNew = sessions !== undefined && !sessions.some((s) => s.finishedAt);
 
   return (
     <Stage
-      board={position === undefined ? null : (
-        <Board fen={fen} orientation={flipped ? (side === "w" ? "b" : "w") : side} scene={scene} lastMove={position?.lastMove} label="Position for today" />
+      board={example === undefined ? null : (
+        <Board fen={example?.fen ?? START} orientation={example?.side ?? "w"} scene={example?.scene} lastMove={example?.lastMove} label={step ? "Example" : "Chess board"} />
       )}
-      under={position === undefined ? null : (
-        <LensDock items={LENS_ITEMS} value={lens} onChange={setChosen} note={lens ? describeLens(lens as LensId, fen, side) : undefined} />
+      under={example && (
+        <p className="text-balance text-center text-small text-ink-2" style={{ width: "var(--board)" }}><b className="mr-1.5 font-semibold text-ink">Example</b>{example.caption}</p>
       )}
-      panel={
+      panel={step ? (
         <Panel
-          title={<span className="text-display">{day.toLocaleDateString("en-GB", { weekday: "long" })}</span>}
-          help={<>{day.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}{next >= 0 && <span className="tnum">, about {left} minutes{done.length ? " left" : ""}</span>}</>}
-          footer={next >= 0
-            ? <Button variant="primary" size="lg" className="w-full" onClick={start}>{done.length ? "Continue" : "Start"}</Button>
-            : (
-              <>
-                <p className="mb-2 w-full text-body text-ink-2">Today is done. The next session is ready tomorrow.</p>
-                <ButtonLink href="/play/">Play a game</ButtonLink>
-                <ButtonLink href="/progress/" variant="quiet">See what has changed</ButtonLink>
-              </>
-            )}
+          above={<span className="tnum text-small text-ink-2">Today, step {next + 1} of {plan.steps.length}</span>}
+          title={<span className="text-display">{stepName(step)}</span>}
+          help={stepTask(step)}
+          footer={<Button variant="primary" size="lg" className="w-full" onClick={start}>{done.length ? "Continue" : "Start"}, about {minutes(next)} min</Button>}
         >
-          <ul>
-            {plan.steps.map((s, i) => (
-              <StepRow key={i} step={s} done={done.includes(i)} active={i === next} minutes={stepMinutes(s, plan, attempts)} />
-            ))}
-          </ul>
-          {position && (
-            <p className="mt-5 border-t border-line pt-4 text-small text-ink-3">
-              {position.about}{" "}
-              <Link href={position.href} className="-my-1 inline-block rounded py-1 font-medium text-ink-2 underline decoration-line-strong underline-offset-[3px] hover:text-ink">{position.link}</Link>
-            </p>
+          <h2 className="text-head">Why this one</h2>
+          <p className="mt-1 text-ink-2">{step.reason}</p>
+          {next + 1 < plan.steps.length && (
+            <>
+              <h2 className="mt-6 text-head">Then</h2>
+              <ol className="mt-1">
+                {plan.steps.map((s, i) => i > next && (
+                  <li key={i} className="flex justify-between gap-3 py-1 text-ink-2"><span>{stepName(s)}</span><span className="tnum shrink-0 text-small text-ink-3">{minutes(i)} min</span></li>
+                ))}
+              </ol>
+            </>
+          )}
+          {isNew && (
+            <div className="mt-6 border-t border-line pt-5">
+              <h2 className="text-head">How you improve here</h2>
+              <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-ink-2">
+                <li>Do this session once a day.</li>
+                <li>Play a game, here or online.</li>
+                <li>Go through your mistakes in Games. They come back in later sessions.</li>
+              </ol>
+            </div>
           )}
         </Panel>
-      }
+      ) : (
+        <Panel
+          above={<span className="text-small text-ink-2">Today is done</span>}
+          title={<span className="text-display">Now play a game</span>}
+          help="Use what you practised. Afterwards the app shows you the few moves that decided the game."
+          footer={<Button variant="primary" size="lg" className="w-full" onClick={start}>Play a game</Button>}
+        >
+          <ul>{plan.steps.map((s, i) => <StepRow key={i} step={s} done minutes={0} />)}</ul>
+          <p className="mt-5 border-t border-line pt-4 text-ink-2">The next session is ready tomorrow. <Link href="/progress/" className="-my-1 inline-block rounded py-1 font-medium text-ink underline decoration-line-strong underline-offset-[3px]">See your progress</Link></p>
+        </Panel>
+      )}
     />
   );
 }

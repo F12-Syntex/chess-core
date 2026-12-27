@@ -1,9 +1,9 @@
 # Handover
 
-State at v0.13.4, 2026-12-27, branch `claude/magical-wozniak-tch39r`. Start here in a new session.
+State at v0.14.0, 2026-12-27, branch `claude/magical-wozniak-tch39r`. Start here in a new session.
 
 ## Latest instruction
-**Clone it onto the owner's machine and start coding.** Done: it lives in `programming2\chess-core` on their Windows PC, a packaged copy was handed over, and work goes on down the list below. No feedback has come yet.
+**Clone it onto the owner's machine and start coding.** Done: it lives in `programming2\chess-core` on their Windows PC, a packaged copy was handed over, and work goes on down the list below. First feedback, on v0.13.0: the sidebar and the coloured board were confusing, and there was too little guidance on what to do and how to improve. v0.14.0 answers it: Today shows one step with an example and a reason, the sidebar is grouped and named by purpose (See is now Board vision, Patterns is Tactics, Structures is Pawn plans; routes are unchanged), lens icons have names, and Progress starts with what to do next.
 
 ```
 npm ci
@@ -42,7 +42,7 @@ Choices made by the owner: reference is Things 3 and Apple, design reviewer is a
 | Unattended pack build and `pack.yml` | Not started. The full build was never run end to end, and needs the Lichess puzzle file (311 MB) and broadcast files |
 
 ## Next, in order
-1. Take the owner's feedback.
+1. Ask the owner whether v0.14.0 makes clear what to do.
 2. Try game sync against the live sites with a name the owner gives.
 3. Design gate with the Jony Ive reviewer on the screens built after gate 1. An accessibility sweep of 16 screens in both themes is done (names, contrast, target sizes, headings, answers read out). The 21st.dev `check` was only run on the buttons and controls. Nobody has tried a real screen reader.
 4. Test the installer, header and snap layouts on Windows.

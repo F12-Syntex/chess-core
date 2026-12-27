@@ -35,9 +35,5 @@ export function stepMinutes(step: SessionStep, plan: SessionPlan, attempts: Atte
   return Math.max(1, Math.round(estimateMinutes([step], length, attempts)));
 }
 
-export function minutesLeft(plan: SessionPlan, done: number[], attempts: Attempt[]): number {
-  return plan.steps.reduce((n, s, i) => (done.includes(i) ? n : n + stepMinutes(s, plan, attempts)), 0);
-}
-
 /** First step that is not finished, or -1. */
 export const nextStep = (plan: SessionPlan, done: number[]): number => plan.steps.findIndex((_, i) => !done.includes(i));

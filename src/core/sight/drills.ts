@@ -4,7 +4,7 @@ export const SIGHT_DRILLS: SightDrill[] = [
   {
     id: "loose", name: "Loose pieces", lens: "loose",
     trains: "Noticing which pieces nobody is looking after, because most tactics start there.",
-    prompt: "Tap every loose piece, on both sides. There may be none.",
+    prompt: "Tap every piece that nobody defends, on both sides. There may be none.",
   },
   {
     id: "contact", name: "Contact", lens: "tension",

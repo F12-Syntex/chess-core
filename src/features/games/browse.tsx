@@ -91,7 +91,7 @@ export function Browse({ game, ply, onPly, above, graph }: {
         >
           <div className="flex h-full min-h-[220px] flex-col">
             <div className={lens ? "shrink-0 pb-[56px]" : "shrink-0 pb-4"} style={{ "--board": "330px" } as React.CSSProperties}>
-              <LensDock items={LENS_ITEMS} value={lens} onChange={(id) => { if (id) playSound("reveal"); setLens(id as LensId | null); }} note={lens ? describeLens(lens, fen, game.userColor) : undefined} />
+              <LensDock names={false} items={LENS_ITEMS} value={lens} onChange={(id) => { if (id) playSound("reveal"); setLens(id as LensId | null); }} note={lens ? describeLens(lens, fen, game.userColor) : undefined} />
             </div>
             {engine && <p data-selectable className="tnum mb-4 shrink-0 text-body text-ink-2">{line.sans.length ? lineText(fen, line.sans) : "The game is over here."}</p>}
             <div className="scroll-area -mr-1 min-h-0 flex-1">

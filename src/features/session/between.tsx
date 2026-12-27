@@ -29,7 +29,7 @@ export function Between({ today, index, summary, onNext, onLeave }: {
         {summary.total > 0 && <p className="tnum mt-1.5 text-ink-2">{summary.correct} of {summary.total} right.</p>}
         <ul className="mt-7 border-t border-line pt-4">
           <StepRow step={plan.steps[index]} done={ticked} minutes={stepMinutes(plan.steps[index], plan, attempts)} brief />
-          <StepRow step={plan.steps[next]} done={false} active minutes={stepMinutes(plan.steps[next], plan, attempts)} />
+          <StepRow step={plan.steps[next]} done={false} active task minutes={stepMinutes(plan.steps[next], plan, attempts)} />
         </ul>
         <div className="mt-8 flex items-center gap-2">
           <Button variant="primary" size="lg" onClick={go}>Continue</Button>

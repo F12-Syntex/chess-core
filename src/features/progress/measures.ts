@@ -38,7 +38,7 @@ export function farTries(motif: MotifId, attempts: Attempt[]): number {
 export function transferSentence(s: MotifSkill, attempts: Attempt[]): string {
   if (s.transfer === null) {
     const n = Math.max(1, MIN_TRANSFER - farTries(s.motif, attempts));
-    return `Needs ${n} more ${n === 1 ? "try" : "tries"} away from the first example before it has a score.`;
+    return `Too early to tell. ${n} more ${n === 1 ? "answer" : "answers"} and you get a score.`;
   }
   if (s.unprompted !== null && s.unprompted < 0.6 && s.transfer - s.unprompted * 100 >= 15) {
     return `You solve these when told, but find ${amount(s.unprompted)} when nobody says they are there.`;

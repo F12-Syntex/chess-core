@@ -12,13 +12,13 @@ import { standing } from "./lib/motif-words";
 export function PatternsScreen() {
   const router = useRouter();
   const attempts = useAttempts();
-  useWindowTitle("Patterns");
+  useWindowTitle("Tactics");
   useKeys({ Enter: () => router.push("/patterns/mixed/") });
   const skills = useMemo(() => attempts && new Map(ORDER.map((m) => [m, motifSkill(m, attempts)])), [attempts]);
   return (
     <Page>
       <PageHeader
-        title="Patterns"
+        title="Tactics"
         lead="Fourteen ideas. Learn each one from two positions, then follow it into positions that look less and less alike. A mixed set never says what to look for."
         action={<ButtonLink href="/patterns/mixed/" variant="primary">Start a mixed set</ButtonLink>}
       />

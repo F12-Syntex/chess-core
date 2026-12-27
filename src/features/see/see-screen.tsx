@@ -31,7 +31,7 @@ function pickNext(attempts: Attempt[]): { drill: SightDrill; why: string } {
 export function SeeScreen() {
   const router = useRouter();
   const attempts = useAttempts();
-  useWindowTitle("See");
+  useWindowTitle("Board vision");
   const next = useMemo(() => (attempts ? pickNext(attempts) : null), [attempts]);
   const href = next ? `/see/drill/?id=${next.drill.id}` : "/see/";
   const scene = useMemo(() => getLens("control").compute(SHOWN, "w"), []);
@@ -40,7 +40,7 @@ export function SeeScreen() {
   return (
     <Page>
       <PageHeader
-        title="See"
+        title="Board vision"
         lead={<>Short drills for noticing what is on the board before you think about a move. <span className="block min-h-[22px]">{next?.why}</span></>}
         action={<ButtonLink href={href} variant="primary" aria-disabled={!next}>{next ? `Start ${lower(next.drill.name)}` : "Start"}</ButtonLink>}
       />

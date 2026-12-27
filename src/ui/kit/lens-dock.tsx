@@ -11,13 +11,15 @@ export interface DockItem { id: string; name: string; hint: string; key: string;
  * Icons never move. The line underneath names the lens and says what it found, or, while you point at
  * another lens, what that one is for.
  */
-export function LensDock({ items, value, onChange, note, className, label = "Lenses", keys = true }: {
+export function LensDock({ items, value, onChange, note, className, label = "Lenses", keys = true, names = true }: {
   items: DockItem[]; value: string | null; onChange: (id: string | null) => void;
   /** What the active lens found, one sentence. Shown even when there is nothing to draw. */
   note?: string;
   className?: string; label?: string;
   /** Listen for each item's key. */
   keys?: boolean;
+  /** Names under the icons. Off where there is no room. */
+  names?: boolean;
 }) {
   const [hover, setHover] = useState<string | null>(null);
   const active = items.find((i) => i.id === value);
@@ -46,15 +48,16 @@ export function LensDock({ items, value, onChange, note, className, label = "Len
               key={it.id} type="button" aria-label={`${it.name}. ${it.hint}`} aria-pressed={on}
               onPointerEnter={() => setHover(it.id)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHover(it.id)} onBlur={() => setHover(null)}
               onClick={() => { setHover(null); onChange(on ? null : it.id); }}
-              className={cn("relative grid h-[38px] w-[44px] place-items-center rounded-[10px] transition-colors duration-150", on ? "text-on-ink" : "text-ink-2 hover:text-ink")}
+              className={cn("relative flex flex-col items-center justify-center gap-0.5 rounded-[10px] transition-colors duration-150", names ? "h-[42px] w-[60px]" : "h-[38px] w-[44px]", on ? "text-on-ink" : "text-ink-2 hover:text-ink")}
             >
               {on && <motion.span layoutId={`lens-${label}`} transition={spring} className="absolute inset-0 rounded-[10px] bg-ink" />}
               <span className="relative">{it.icon}</span>
+              {names && <span aria-hidden className="relative text-[11px] font-medium leading-[13px]">{it.name.split(" ")[0]}</span>}
             </button>
           );
         })}
       </div>
-      <div className="pointer-events-none absolute left-1/2 top-full mt-2 flex w-[var(--board,480px)] -translate-x-1/2 justify-center" aria-live="polite">
+      <div className="pointer-events-none absolute left-1/2 top-full mt-1.5 flex w-[var(--board,480px)] -translate-x-1/2 justify-center" aria-live="polite">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown && (
             <motion.p key={shown.id + text} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="text-balance text-center text-small text-ink-2">

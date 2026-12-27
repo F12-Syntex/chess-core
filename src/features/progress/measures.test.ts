@@ -16,7 +16,7 @@ describe("transfer", () => {
       make("motif:skewer:0", now, true),
     ]);
     expect(lines.map((l) => l.skill.motif)).toEqual(["pin", "fork", "skewer"]);
-    expect(lines[2].sentence).toContain("6 more tries");
+    expect(lines[2].sentence).toContain("6 more answers");
   });
 
   it("compares near and far only with a few answers of each", () => {

@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { MOTIF_BY_ID } from "@/core/motifs/content";
 import type { Attempt, GameRecord, MotifId, Settings } from "@/core/types";
 import { loadItemRatings, motifsIn } from "@/features/session/level";
+import { nextStep, stepName } from "@/features/session/steps";
+import { useToday } from "@/features/session/use-today";
 import type { SessionRecord } from "@/platform/backup";
 import { useAttempts, useGames, useSessions, useSettings } from "@/platform/hooks";
 import { ButtonLink, Empty, List, Page, PageHeader, Row, Section, TransferCurve } from "@/ui/kit";
@@ -43,6 +45,8 @@ function Loaded({ settings, attempts, games, sessions }: { settings: Settings; a
   const blinks = useMemo(() => blinkGames(games), [games]);
   const rating = useMemo(() => (ratings ? ratingView(settings.rating, attempts, sessions, (id) => ratings.get(id)) : null), [ratings, settings.rating, attempts, sessions]);
   const weeks = useMemo(() => calendar(sessions, now), [sessions, now]);
+  const scored = motifs.filter((m) => m.skill.transfer !== null);
+  const weakest = scored.length > 1 ? MOTIF_BY_ID[scored[0].skill.motif].name : null;
   const recent = weeks.flatMap((w) => w.days).filter((d) => d.state !== "none").length;
 
   if (!attempts.length && !blinks.length && !sessions.length) {
@@ -58,11 +62,11 @@ function Loaded({ settings, attempts, games, sessions }: { settings: Settings; a
 
   const rated = rating !== null && rating.attempts >= MIN_RATED;
   const waiting = [
-    !motifs.length && { title: "Transfer", need: "Solve a few positions in Patterns or in a session." },
-    !sight.lines.length && { title: "Seeing", need: sight.tries ? "Four answers in the same drill are enough to start." : "Do one of the drills in See." },
+    !motifs.length && { title: "Tactics", need: "Solve a few positions in a session." },
+    !sight.lines.length && { title: "Board vision", need: sight.tries ? "Four answers in the same drill are enough to start." : "Do the first step of a session, or a drill in Board vision." },
     blinks.length < MIN_BLINK_GAMES && {
-      title: "Blinks per game",
-      need: `Play ${MIN_BLINK_GAMES - blinks.length} ${blinks.length ? "more " : ""}${MIN_BLINK_GAMES - blinks.length === 1 ? "game" : "games"}, and hold Space whenever you want to look through a lens.`,
+      title: "Help you needed in games",
+      need: `Play ${MIN_BLINK_GAMES - blinks.length} ${blinks.length ? "more " : ""}${MIN_BLINK_GAMES - blinks.length === 1 ? "game" : "games"}, and hold Space when you want help seeing the board.`,
     },
     rating !== null && !rated && {
       title: "Rating",
@@ -74,31 +78,34 @@ function Loaded({ settings, attempts, games, sessions }: { settings: Settings; a
   return (
     <Page width={720}>
       <PageHeader title="Progress" />
+      <DoNext weakest={weakest} />
 
       {motifs.length > 0 && (
-        <Section title="Transfer" className="mb-14">
+        <Section title="Tactics" className="mb-14">
           <p className="-mt-2 mb-4 max-w-[60ch] text-ink-2">
-            How often an idea still works for you as the position looks less like the first example. Weakest first, out of 100.
+            {scored.length
+              ? "How often each idea works for you in positions you have not seen, out of 100. Weakest first. The line falls where the position stops looking familiar."
+              : "The ideas you have met so far. Each one gets a score out of 100 once there are enough answers."}
           </p>
           <List>
             {motifs.map(({ skill, sentence }) => (
               <Row
                 key={skill.motif} href={`/patterns/motif/?id=${skill.motif}`} title={MOTIF_BY_ID[skill.motif].name} detail={sentence}
-                trail={
+                trail={skill.transfer !== null && (
                   <span className="flex shrink-0 items-center gap-5">
                     <TransferCurve values={skill.accuracy} width={148} height={40} />
-                    <span className="tnum w-8 text-right text-head">{skill.transfer ?? ""}</span>
+                    <span className="tnum w-8 text-right text-head">{skill.transfer}</span>
                   </span>
-                }
+                )}
               />
             ))}
           </List>
-          <div className="mt-2 flex justify-end pr-[82px]"><p className="flex w-[148px] justify-between text-tiny text-ink-3"><span>Familiar</span><span>Unrelated</span></p></div>
+          {scored.length > 0 && <div className="mt-2 flex justify-end pr-[82px]"><p className="flex w-[148px] justify-between text-tiny text-ink-3"><span>Familiar</span><span>Unrelated</span></p></div>}
         </Section>
       )}
 
       {sight.lines.length > 0 && (
-        <Section title="Seeing" className="mb-14">
+        <Section title="Board vision" className="mb-14">
           <p className="-mt-2 mb-4 max-w-[60ch] text-ink-2">
             {sight.comparableFrom === null
               ? "How much you found in each drill, and how long it took. Your first week against the last seven days."
@@ -126,7 +133,7 @@ function Loaded({ settings, attempts, games, sessions }: { settings: Settings; a
       )}
 
       {blinks.length >= MIN_BLINK_GAMES && (
-        <Section title="Blinks per game" className="mb-14">
+        <Section title="Help you needed in games" className="mb-14">
           <p className="-mt-2 max-w-[60ch] text-ink-2">{blinkSentence(blinks)}</p>
           <BlinkChart games={blinks} />
         </Section>
@@ -154,11 +161,31 @@ function Loaded({ settings, attempts, games, sessions }: { settings: Settings; a
       )}
 
       {waiting.length > 0 && (
-        <Section title="Not enough yet">
+        <Section title="Shown once there is more to go on">
           <List>{waiting.map((w) => <Row key={w.title} title={w.title} detail={w.need} />)}</List>
         </Section>
       )}
     </Page>
+  );
+}
+
+/** One thing to do now. The rest of the page is there to look at. */
+function DoNext({ weakest }: { weakest: string | null }) {
+  const today = useToday();
+  if (!today) return <div className="mb-14 h-[104px]" />;
+  const next = nextStep(today.plan, today.done);
+  const step = next < 0 ? null : today.plan.steps[next];
+  return (
+    <section className="mb-14 flex items-center gap-8 rounded-[18px] bg-well px-6 py-5">
+      <div className="min-w-0 flex-1">
+        <h2 className="text-head">{step ? `Next: ${stepName(step)}` : "Next: play a game"}</h2>
+        <p className="mt-1 text-ink-2">
+          {step ? step.reason : "Today's session is done. A game shows whether it sticks."}
+          {weakest && ` Your weakest tactic so far is ${weakest.toLowerCase()}.`}
+        </p>
+      </div>
+      <ButtonLink href={step ? "/session/" : "/play/"} variant="primary">{!step ? "Play" : today.done.length ? "Continue" : "Start"}</ButtonLink>
+    </section>
   );
 }
 

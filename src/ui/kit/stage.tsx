@@ -25,7 +25,7 @@ export function Stage({ board, under, panel, side, className }: {
           {side && <div className="absolute inset-y-0 -left-[18px] flex">{side}</div>}
           <div className="@container size-full">{board}</div>
         </div>
-        <div className="flex h-12 items-center justify-center">{under}</div>
+        <div className="flex h-[52px] items-center justify-center">{under}</div>
       </div>
       <aside className="flex w-[372px] min-w-[300px] shrink flex-col" style={{ height: "var(--board)" }}>{panel}</aside>
     </div>

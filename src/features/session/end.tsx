@@ -14,7 +14,7 @@ import type { Today } from "./use-today";
 interface Move { before: MotifSkill; after: MotifSkill; missing: number }
 
 function words({ before, after, missing }: Move): string {
-  if (after.transfer === null) return `No score yet. It takes ${missing} more ${missing === 1 ? "try" : "tries"} away from the first example.`;
+  if (after.transfer === null) return `No score yet. ${missing} more ${missing === 1 ? "answer" : "answers"} and you get one.`;
   if (before.transfer === null) return `${after.transfer} of 100, its first score.`;
   if (before.transfer === after.transfer) return `Still at ${after.transfer}.`;
   return `From ${before.transfer} to ${after.transfer}.`;
@@ -41,9 +41,9 @@ export function End({ today, level, onDone }: { today: Today; level?: LevelChang
         <h1 className="text-display">What moved</h1>
         <p className="mt-2 max-w-[52ch] text-ink-2">
           {moves.length
-            ? `Transfer says how often an idea still works for you when the position looks different.${
+            ? `How often each idea works for you in positions you have not seen, out of 100.${
                 moves.some((m) => m.before.accuracy.some((v) => v !== null)) ? " The pale line is where you were before this session." : ""}`
-            : "Nothing to measure today. Transfer moves when you solve positions with an idea in them."}
+            : "Nothing to measure today. Scores move when you solve positions with a tactic in them."}
         </p>
         {moves.length > 0 && (
           <List className="mt-6">
