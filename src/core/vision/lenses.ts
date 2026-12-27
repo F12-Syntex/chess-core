@@ -280,8 +280,10 @@ export function whatChanged(fenBefore: string, uci: Uci, perspective: Color): Sc
   if (k >= 0 && isAttacked(cells, k, ch.mover)) parts.push(`${the(k)} is in check`);
   const byPiece = new Map<number, number[]>();
   for (const a of ch.attacks) if (a.to !== k) byPiece.set(a.from, [...(byPiece.get(a.from) ?? []), a.to]);
-  for (const [from, to] of [...byPiece].slice(0, 2)) parts.push(`${the(from)} now attacks ${listOf(to.map(the))}`);
-  const loose = ch.newlyLoose.slice(0, 2).map((l) => the(l.sq));
+  const told = [...byPiece].slice(0, 2);
+  for (const [from, to] of told) parts.push(`${the(from)} now attacks ${listOf(to.map(the))}`);
+  // A piece already named as attacked is not named again.
+  const loose = ch.newlyLoose.filter((l) => !told.some(([, to]) => to.includes(l.sq))).slice(0, 2).map((l) => the(l.sq));
   if (loose.length) parts.push(`${listOf(loose)} ${loose.length > 1 ? "are" : "is"} loose now`);
   if (!parts.length && ch.opened.length) parts.push(`a line opened for ${the(ch.opened[0].from)}`);
   const sentence = parts.length

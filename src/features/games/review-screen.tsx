@@ -61,7 +61,7 @@ function Reading({ game, depth, ready }: { game: GameRecord; depth: number; read
   return (
     <Stage
       board={<Board fen={move?.fenAfter ?? job.moves![0].fenBefore} orientation={game.userColor} lastMove={move?.uci ?? null} />}
-      under={<div style={{ width: "var(--board)" }}><WinGraph values={values} current={at} onSelect={() => {}} height={44} /></div>}
+      under={<div style={{ width: "var(--board)" }}><WinGraph values={values} current={at} height={44} /></div>}
       panel={
         <Panel
           above={back} title={job.error ? "The engine stopped" : "Reading your game"}
@@ -94,14 +94,15 @@ function Ready({ game, startPly, rating }: { game: Reviewed; startPly: number | 
     return [pov(moves[0]?.winBefore ?? 50), ...moves.map((m) => pov(m.winAfter))];
   }, [moves, game.userColor]);
 
+  const names = useMemo(() => ["Start", ...moves.map((m) => `${m.fenBefore.split(" ")[5]}${m.color === "w" ? "." : "..."} ${m.san}`)], [moves]);
   const pick = (p: number) => {
     const i = moments.findIndex((m) => m.ply === p);
-    if (i >= 0 && view === "moments") setIndex(i);
+    if (i >= 0 && view !== "moves") { setIndex(i); setView("moments"); }
     else { setPly(p); setView("moves"); }
   };
   const graph = (current: number, onSelect = pick) => (
     <div style={{ width: "var(--board)" }}>
-      <WinGraph values={values} current={current} onSelect={onSelect} height={44} moments={moments.map((m) => ({ ply: m.ply, label: `Move ${moves[m.ply - 1].fenBefore.split(" ")[5]}` }))} />
+      <WinGraph values={values} current={current} onSelect={onSelect} height={44} names={names} moments={moments.map((m) => ({ ply: m.ply, label: `Move ${moves[m.ply - 1].fenBefore.split(" ")[5]}` }))} />
     </div>
   );
   const above = (

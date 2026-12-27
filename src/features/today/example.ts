@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { loadMotifPack, loadSightPositions, loadStructures } from "@/core/pack";
 import { explainExercise, motifFen, motifScene } from "@/core/motifs/detect";
 import type { Color, Scene, SessionStep, Uci } from "@/core/types";
-import { describeLens, getLens } from "@/core/vision";
+import { describeLens, getLens, whatChanged } from "@/core/vision";
 import { getDrill } from "@/core/sight/drills";
 
 /** A solved picture of what a step is about, so that the task is clear before it starts. */
@@ -21,7 +21,6 @@ const LIKE = "You will get positions like this one.";
 const KEY: Partial<Record<string, string>> = {
   loose: "Rings mark the loose pieces, blue for yours and orange for theirs.",
   contact: "Arrows show what can be taken.",
-  delta: "Arrows show what can be taken.",
   escape: "Dots mark where a king can step.",
   holes: "Marked squares can never be defended by a pawn again.",
 };
@@ -30,6 +29,14 @@ async function read(step: SessionStep): Promise<Example | null> {
   switch (step.kind) {
     case "sight": {
       const list = (await loadSightPositions()).filter((p) => p.phase === "middlegame");
+      if (step.drill === "delta") {
+        for (const p of list) {
+          const side = sideOf(p.fen);
+          const { sentence, ...scene } = whatChanged(p.setup.fenBefore, p.setup.uci, side);
+          const arrows = scene.lines.filter((l) => l.kind === "arrow").length;
+          if (arrows >= 1 && arrows <= 2 && scene.marks.length >= 3 && scene.marks.length <= 5) return { fen: p.fen, side, scene, lastMove: p.setup.uci, caption: sentence };
+        }
+      }
       const key = KEY[step.drill];
       if (!key) return list[0] ? { fen: list[0].fen, side: sideOf(list[0].fen), lastMove: list[0].setup.uci, caption: LIKE } : null;
       const { lens } = getDrill(step.drill);

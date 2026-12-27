@@ -7,7 +7,7 @@ import { nextStep, stepName } from "@/features/session/steps";
 import { useToday } from "@/features/session/use-today";
 import type { SessionRecord } from "@/platform/backup";
 import { useAttempts, useGames, useSessions, useSettings } from "@/platform/hooks";
-import { ButtonLink, Empty, List, Page, PageHeader, Row, Section, TransferCurve } from "@/ui/kit";
+import { ButtonLink, Empty, List, Page, PageHeader, Row, Section, Shift, TransferCurve } from "@/ui/kit";
 import { useWindowTitle } from "@/ui/shell/title-store";
 import { BlinkChart } from "./blink-chart";
 import { CalendarStrip } from "./calendar-strip";
@@ -108,21 +108,23 @@ function Loaded({ settings, attempts, games, sessions }: { settings: Settings; a
         <Section title="Board vision" className="mb-14">
           <p className="-mt-2 mb-4 max-w-[60ch] text-ink-2">
             {sight.comparableFrom === null
-              ? "How much you found in each drill, and how long it took. Your first week against the last seven days."
+              ? "How much you found in each drill, and how long it took. The hollow dot is your first week, the solid one the last seven days."
               : `How much you found in each drill, and how long it took. From ${date(sight.comparableFrom)} this compares your first week with your latest.`}
           </p>
           <table className="tnum w-full border-collapse text-left">
             <thead>
               <tr className="text-small text-ink-3 [&>th]:pb-2 [&>th]:font-medium">
                 <th scope="col">Drill</th>
-                {sight.comparableFrom === null && <th scope="col" className="w-[160px] text-right">First week</th>}
-                <th scope="col" className="w-[160px] text-right">{sight.comparableFrom === null ? "Last seven days" : "So far"}</th>
+                <th scope="col" className="w-[220px]"><span className="flex justify-between px-2"><span>0%</span><span>100%</span></span></th>
+                {sight.comparableFrom === null && <th scope="col" className="w-[132px] text-right">First week</th>}
+                <th scope="col" className="w-[132px] text-right">{sight.comparableFrom === null ? "Last seven days" : "So far"}</th>
               </tr>
             </thead>
             <tbody>
               {sight.lines.map((l) => (
                 <tr key={l.drill} className="border-t border-line [&>*]:py-3">
                   <th scope="row" className="font-semibold">{l.name}</th>
+                  <td><Shift from={sight.comparableFrom === null && l.first ? l.first.score * 100 : null} to={l.last ? l.last.score * 100 : null} /></td>
                   {sight.comparableFrom === null && <SightValue cell={l.first} quiet />}
                   <SightValue cell={l.last} />
                 </tr>
@@ -194,7 +196,7 @@ function SightValue({ cell, quiet }: { cell: SightCell | null; quiet?: boolean }
   return (
     <td className="text-right">
       <span className={quiet ? "text-ink-2" : "font-semibold"}>{Math.round(cell.score * 100)}%</span>
-      <span className="inline-block w-[68px] text-small text-ink-2">{cell.ms === null ? "" : `${Math.max(1, Math.round(cell.ms / 1000))} s`}</span>
+      <span className="inline-block w-[52px] text-small text-ink-2">{cell.ms === null ? "" : `${Math.max(1, Math.round(cell.ms / 1000))} s`}</span>
     </td>
   );
 }
