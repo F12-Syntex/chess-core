@@ -5,6 +5,13 @@ State at v0.14.0, 2026-12-27, branch `claude/magical-wozniak-tch39r`. Start here
 ## Latest instruction
 **Clone it onto the owner's machine and start coding.** Done: it lives in `programming2\chess-core` on their Windows PC, a packaged copy was handed over, and work goes on down the list below. First feedback, on v0.13.0: the sidebar and the coloured board were confusing, and there was too little guidance on what to do and how to improve. v0.14.0 answers it: Today shows one step with an example and a reason, the sidebar is grouped and named by purpose (See is now Board vision, Patterns is Tactics, Structures is Pawn plans; routes are unchanged), lens icons have names, and Progress starts with what to do next.
 
+Then: **"do a deep improvement run, with ui variations, ai improvement, better visualisations, deep scan of everything"**. v0.15.0 to v0.18.1 answer it:
+- Reviews say why a move was bad, what it won or lost after equal trades, and one habit for next time (`src/core/review/explain.ts`, `line.ts`).
+- Settings has three layouts for Today (One step, Plan, Overview) and two for Tactics (List, Pictures). One step and Pictures are the defaults, on the design reviewer's advice. The owner has not chosen yet; remove the losers once they do.
+- The game graph names moves, and Board vision shows the first week against the last (`Shift` in `viz.tsx`).
+- "Leave me chances" in Play: among the mistakes a level makes anyway, those that allow a practised tactic come up more often (`slips` in `policy.ts`). `node scripts/measure/run.mjs 1000 1000 100 hanging,fork,pin` measures it.
+- "AI" was read as the opponent and the explanations, both offline. A hosted model would need the network, a key and money, so that is the owner's choice.
+
 ```
 npm ci
 npm run build
@@ -33,7 +40,7 @@ Choices made by the owner: reference is Things 3 and Apple, design reviewer is a
 | Design system, board, pieces, header, Find (Ctrl K) | Done, passed design gate 1 |
 | Electron, Stockfish workers, local database | Done. The smoke test passes on Windows |
 | Today, session, Welcome, Progress, Settings | Done. A whole session was played through |
-| See, Patterns | Done. All drills run to the end except Rebuild, which was still going when the time limit came. "Go again" works |
+| See, Patterns | Done. All drills run to the end. "Go again" works |
 | Structures, Play, Games, review | Done. Holding an arrow key lands on the right move in a review. Not tried in the structures game viewer |
 | Position pack | 14 motifs, 12 structures, 600 drill positions, 250 quiet positions. `verify.ts` finds no problems. The foils of 11 motifs come from game positions in the pack (`8b-fill-foils.ts`) and share a guessed rating of 1400, or that of the puzzle they came from |
 | Backups, update line, game sync, background review | Done, tested with a stand-in for the desktop. **The live sites were never called**, and no update was ever installed |
@@ -42,7 +49,7 @@ Choices made by the owner: reference is Things 3 and Apple, design reviewer is a
 | Unattended pack build and `pack.yml` | Not started. The full build was never run end to end, and needs the Lichess puzzle file (311 MB) and broadcast files |
 
 ## Next, in order
-1. Ask the owner whether v0.14.0 makes clear what to do.
+1. Ask the owner whether it is now clear what to do, and which layouts to keep.
 2. Try game sync against the live sites with a name the owner gives.
 3. Design gate with the Jony Ive reviewer on the screens built after gate 1. An accessibility sweep of 16 screens in both themes is done (names, contrast, target sizes, headings, answers read out). The 21st.dev `check` was only run on the buttons and controls. Nobody has tried a real screen reader.
 4. Test the installer, header and snap layouts on Windows.
@@ -57,7 +64,7 @@ Choices made by the owner: reference is Things 3 and Apple, design reviewer is a
 - GPL-3.0-or-later, because Stockfish is bundled. Puzzles are CC0. Broadcast games are CC BY-SA 4.0 and need the credit shown in Settings.
 - Mobbin could not be used: its connector needs a paid plan. 21st.dev components are listed in `COMPONENTS_21ST.md`.
 - It is not established that repeating puzzles alone raises a rating. The app should not claim it does.
-- Opponent strength is tuned by self-play, not measured against people.
+- Opponent strength is tuned by self-play, not measured against people. With "Leave me chances" it leaves 1.5 to 1.8 times as many chances between 800 and 1500, and plays 0 to 75 points weaker (1200 games).
 
 ## Working rules
 One logical change per commit: `type(scope): description [vX.Y.Z]`, with the version in `package.json` bumped in the same commit. Interface words are short and plain, in sentence case, with no exclamation marks and no em dashes.
