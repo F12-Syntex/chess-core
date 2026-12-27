@@ -1,6 +1,7 @@
 /** Everything the app remembers, in IndexedDB. Call these from effects and handlers, never while rendering. */
 import Dexie, { type Table } from "dexie";
 import { applyAttempt, newCard } from "@/core/learn";
+import type { Mined } from "@/core/mine/generate";
 import type { Attempt, GameRecord, SessionPlan, Settings, SkillCard, SkillKey } from "@/core/types";
 import {
   cleanSettings,
@@ -18,12 +19,24 @@ interface KeyValue {
   value: unknown;
 }
 
+/**
+ * What the mine made out of one game, or nothing if there was nothing in it. It can always be made again,
+ * so it is not part of a backup.
+ */
+interface MinedRow extends Mined {
+  game: string;
+  rules: number;
+}
+/** Goes up when the mine gets better. Every game is then mined again. */
+const MINE_RULES = 1;
+
 class ChessCoreDb extends Dexie {
   attempts!: Table<Attempt, number>;
   cards!: Table<SkillCard, SkillKey>;
   games!: Table<GameRecord, string>;
   sessions!: Table<SessionRecord, string>;
   kv!: Table<KeyValue, string>;
+  mined!: Table<MinedRow, string>;
 
   constructor() {
     super("chess-core");
@@ -34,6 +47,7 @@ class ChessCoreDb extends Dexie {
       sessions: "date",
       kv: "key",
     });
+    this.version(2).stores({ mined: "game" });
   }
 }
 
@@ -149,7 +163,36 @@ export function getGame(id: string): Promise<GameRecord | undefined> {
 }
 
 export async function deleteGame(id: string): Promise<void> {
-  await getDb().games.delete(id);
+  const db = getDb();
+  await db.transaction("rw", db.games, db.mined, () => Promise.all([db.games.delete(id), db.mined.delete(id)]));
+}
+
+/* -------------------------------- mine -------------------------------- */
+
+/** Reviewed games the mine has not been through yet, the newest first. */
+export async function listUnmined(): Promise<string[]> {
+  const db = getDb();
+  const done = new Set((await db.mined.toArray()).filter((r) => r.rules === MINE_RULES).map((r) => r.game));
+  const games = await db.games.orderBy("createdAt").reverse().filter((g) => !!g.review && !done.has(g.id)).toArray();
+  return games.map((g) => g.id);
+}
+
+/** Does nothing when the game was deleted in the meantime. */
+export function saveMined(game: string, items: Mined): Promise<void> {
+  const db = getDb();
+  return db.transaction("rw", db.games, db.mined, async () => {
+    if (await db.games.get(game)) await db.mined.put({ game, rules: MINE_RULES, ...items });
+  });
+}
+
+export async function listMined(): Promise<Mined> {
+  if (!hasStorage()) return { exercises: [], foils: [], quiet: [] };
+  const rows = await getDb().mined.toArray();
+  return {
+    exercises: rows.flatMap((r) => r.exercises),
+    foils: rows.flatMap((r) => r.foils),
+    quiet: rows.flatMap((r) => r.quiet),
+  };
 }
 
 /* ------------------------------ sessions ------------------------------ */

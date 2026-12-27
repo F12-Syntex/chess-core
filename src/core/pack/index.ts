@@ -1,4 +1,8 @@
-/** Loads the bundled position pack from /pack. Everything is local, and each file is read once. */
+/**
+ * Loads the bundled position pack from /pack, and adds what the mine made from the learner's own games.
+ * Everything is local, and each file is read once.
+ */
+import type { Mined } from "../mine/generate";
 import type { MotifId, MotifPack, Phase, QuietPosition, Structure, StructureId, Uci } from "../types";
 
 /** A real position for perception drills. */
@@ -30,6 +34,17 @@ export interface PackIndex {
   sources: PackSource[];
 }
 
+let mined: (() => Promise<Mined>) | null = null;
+/** Says where the learner's own positions are kept. Called once by the app. */
+export function setMinedSource(read: (() => Promise<Mined>) | null): void {
+  mined = read;
+}
+/** The bundled pack is always enough, so trouble here is never the learner's. */
+const readMined = async (): Promise<Mined> => {
+  const none = { exercises: [], foils: [], quiet: [] };
+  return mined ? mined().catch(() => none) : none;
+};
+
 const cache = new Map<string, Promise<unknown>>();
 
 function load<T>(name: string): Promise<T> {
@@ -46,10 +61,19 @@ function load<T>(name: string): Promise<T> {
 }
 
 export const loadPackIndex = (): Promise<PackIndex> => load<PackIndex>("index");
-export const loadMotifPack = (id: MotifId): Promise<MotifPack> => load<MotifPack>(`motif-${id}`);
+/** The pack as it ships, without the learner's own positions. */
+export const loadBundledMotif = (id: MotifId): Promise<MotifPack> => load<MotifPack>(`motif-${id}`);
+export async function loadMotifPack(id: MotifId): Promise<MotifPack> {
+  const [pack, own] = await Promise.all([loadBundledMotif(id), readMined()]);
+  const mine = <T extends { motif: MotifId }>(list: T[]) => list.filter((x) => x.motif === id);
+  return { ...pack, exercises: [...pack.exercises, ...mine(own.exercises)], foils: [...pack.foils, ...mine(own.foils)] };
+}
 export const loadStructures = (): Promise<Structure[]> => load<Structure[]>("structures");
 export const loadSightPositions = (): Promise<SightPosition[]> => load<SightPosition[]>("sight");
-export const loadQuiet = (): Promise<QuietPosition[]> => load<QuietPosition[]>("quiet");
+export async function loadQuiet(): Promise<QuietPosition[]> {
+  const [quiet, own] = await Promise.all([load<QuietPosition[]>("quiet"), readMined()]);
+  return [...quiet, ...own.quiet];
+}
 
 /** For tests. */
 export const clearPackCache = (): void => cache.clear();

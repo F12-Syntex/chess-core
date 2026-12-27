@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { Settings } from "@/core/types";
 import { getDesktop, type GameSite } from "@/platform/desktop";
 import { List, Row, Section, Switch } from "@/ui/kit";
-import { useStatus, type SyncState } from "../background/status";
+import { useStatus, type ReviewState, type SyncState } from "../background/status";
 import { plural } from "../play/words";
 
 const SITES: { site: GameSite; name: string }[] = [
@@ -19,11 +19,12 @@ export function syncWords(user: string, sync: SyncState | undefined): string {
   return sync.added ? `${plural(sync.added, "new game")} added.` : "Up to date.";
 }
 
-export function reviewWords(on: boolean, { state, left }: { state: "idle" | "busy" | "battery"; left: number }): string {
+export function reviewWords(on: boolean, { state, left }: ReviewState): string {
   if (!on) return "Off. A game is reviewed when you open it.";
   if (state === "battery") return `Waiting until the computer is plugged in. ${plural(left, "game")} to go.`;
-  if (left) return `Working through them in the background. ${plural(left, "game")} to go.`;
-  return "Every game here has been reviewed.";
+  if (state === "mining") return `Turning your games into exercises. ${plural(left, "game")} to go.`;
+  if (state === "busy") return `Working through them in the background. ${plural(left, "game")} to go.`;
+  return left ? "Goes on when you are not playing or in a session." : "New games are reviewed and turned into exercises on their own.";
 }
 
 export function GamesSection({ settings, set }: { settings: Settings; set: (patch: Partial<Settings>) => void }) {

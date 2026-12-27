@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearPackCache, loadMotifPack, loadPackIndex, loadQuiet, loadSightPositions, loadStructures } from ".";
+import { clearPackCache, loadBundledMotif, loadMotifPack, loadPackIndex, loadQuiet, loadSightPositions, loadStructures, setMinedSource } from ".";
 
 const serve = vi.fn(async (url: string) => {
   const file = path.resolve("public", `.${url}`);
@@ -31,6 +31,17 @@ describe("pack loader", () => {
     await Promise.all([loadMotifPack("pin"), loadMotifPack("pin")]);
     await loadMotifPack("pin");
     expect(serve).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds the learner's own positions, and does without them when they cannot be read", async () => {
+    const bundled = await loadBundledMotif("fork");
+    const own = { ...bundled.exercises[0], id: "m-1" };
+    setMinedSource(async () => ({ exercises: [own, { ...own, id: "m-2", motif: "pin" }], foils: [], quiet: [] }));
+    expect((await loadMotifPack("fork")).exercises.at(-1)?.id).toBe("m-1");
+    expect((await loadMotifPack("fork")).exercises).toHaveLength(bundled.exercises.length + 1);
+    setMinedSource(() => Promise.reject(new Error("closed")));
+    expect(await loadMotifPack("fork")).toEqual(bundled);
+    setMinedSource(null);
   });
 
   it("does not remember a failure", async () => {

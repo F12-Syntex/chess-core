@@ -4,9 +4,12 @@ import type { GameSite } from "@/platform/desktop";
 
 export type SyncState = { state: "busy" } | { state: "done"; added: number } | { state: "failed"; text: string };
 
+export interface ReviewState { state: "idle" | "busy" | "mining" | "battery"; left: number }
+
 interface Status {
   sync: Partial<Record<GameSite, SyncState>>;
-  review: { state: "idle" | "busy" | "battery"; left: number };
+  /** `left` counts the games still to be reviewed or, while mining, to be turned into exercises. */
+  review: ReviewState;
 }
 
 /** What the app is doing on its own right now. Written by the background hooks, read by Settings. */

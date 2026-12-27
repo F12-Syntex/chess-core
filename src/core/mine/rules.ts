@@ -2,7 +2,7 @@
  * What makes a position good enough to show. The pack build and the mine both use this file,
  * so a position from the learner's own game passes the same tests as a bundled one.
  */
-import type { EngineClient, Exercise, Foil, MotifId, QuietPosition, Rung, Square, Uci } from "../types";
+import type { EngineClient, Exercise, Foil, MotifId, MotifPack, QuietPosition, Rung, Square, Uci } from "../types";
 import {
   type Pos,
   attackers,
@@ -46,6 +46,13 @@ export function confirm(fen: string, line: Uci[], motif: MotifId, setup?: Setup)
 
 export type Ladder = { anchors: [Exercise, Exercise]; cuts: number[] };
 type Found = Pick<Exercise, "id" | "motif" | "fen" | "line" | "keyPly" | "roles" | "setup" | "rating">;
+
+/** The ladder of a finished pack. A new position goes on the rung whose neighbours it is closest to. */
+export function ladderOf({ anchors, exercises }: Pick<MotifPack, "anchors" | "exercises">): Ladder {
+  const far = (rung: number) => exercises.filter((e) => e.rung === rung).map((e) => e.distance);
+  const cuts = [1, 2, 3, 4].map((r) => Math.round(((Math.max(...far(r - 1)) + Math.min(...far(r))) / 2) * 1000) / 1000);
+  return { anchors, cuts };
+}
 
 /** Null when the position fits no rung: on the first one the idea has to come at once. */
 export function rungOf(motif: MotifId, distance: number, keyPly: number, cuts: number[]): Rung | null {

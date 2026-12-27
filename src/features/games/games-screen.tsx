@@ -58,7 +58,7 @@ export function GamesScreen() {
   const turns = counts.reduce((n, c) => n + c.n, 0);
   const lead = turns >= 3
     ? `${counts[0].n} of your ${turns} turning points would have shown in the ${getLens(counts[0].lens).name.toLowerCase()} lens.`
-    : "Your own mistakes are the best training there is. Review a game and they come back as exercises.";
+    : "Your own mistakes are the best training there is. They come back as exercises.";
 
   return (
     <Page>
