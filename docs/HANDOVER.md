@@ -1,16 +1,16 @@
 # Handover
 
-State at v0.8.1, 2026-12-27, branch `claude/magical-wozniak-tch39r`. Start here in a new session.
+State at v0.13.0, 2026-12-27, branch `claude/magical-wozniak-tch39r`. Start here in a new session.
 
 ## Latest instruction
-**Install and set everything up, run the program, and hand it over for testing.** Feedback follows from that test. Not done yet: it needs the owner's own machine.
+**Clone it onto the owner's machine and start coding.** Done: it lives in `programming2\chess-core` on their Windows PC, a packaged copy was handed over, and work goes on down the list below. No feedback has come yet.
 
 ```
 npm ci
 npm run build
 npm start
 ```
-Needs Node 22. Electron downloads itself on the first start. `npm run dev` runs it with live reload on port 3210. `npm run dist:win` builds the Windows installer into `release/`.
+Needs Node 22. Electron downloads itself on the first start. `npm run dev` runs it with live reload on port 3210. `npm run dist:win` builds the Windows installer into `release/`. Do not build into a folder whose copy is open, and give test runs their own `--user-data-dir`: the normal profile holds the owner's progress.
 
 ## What the owner asked for
 1. An Electron and Next.js desktop chess trainer. Modern, rounded, professional, minimal. Use 21st.dev, Mobbin and other references, and the cut knight logo.
@@ -31,27 +31,24 @@ Choices made by the owner: reference is Things 3 and Apple, design reviewer is a
 |---|---|
 | Lenses, drills, review, learning model | Done, tested |
 | Design system, board, pieces, header, Find (Ctrl K) | Done, passed design gate 1 |
-| Electron, two Stockfish workers, local database | Done. Passed a smoke test in Electron on Linux at v0.5.0 |
-| Today, session, Welcome, Progress, Settings | Done, checked in a browser |
-| See, Patterns | Built. Stopped before the final check. Open: the full drill run hit a time limit, unexplained audio warnings, "Go again" remount not tested |
-| Structures, Play, Games, review | Built. Stopped before the final check. Known bug: stepping quickly through a long game (holding an arrow key) drops steps. Fix planned: merge steps into one update per frame |
-| Position pack | 14 motifs, 12 structures, 600 drill positions, 250 quiet positions. `scripts/pack/verify.ts` reports 12 problems: 11 motifs have no foils, so Judge is thin for them, and the `hanging` index entry is stale |
-| Quiet updates, daily backups, Lichess and Chess.com download | Desktop side written and unit tested. **No screen uses them yet**, `useAutoBackup` is not mounted, and the live sites were never called |
-| The mine (exercises from own games) | Only the shared rules in `src/core/mine`. The generator does not exist |
-| Background review, game sync setting | Not started |
-| Unattended pack build | Part done. The steps were being moved onto shared rules. Not run end to end since |
-| GitHub workflows (`ci`, `release`, `pack`, Dependabot) | Not started. Creating workflow files was blocked in the cloud session |
-
-At v0.8.0: 243 unit tests pass, typecheck is clean, and a clean `npm ci` and `npm run build` pass. The Electron smoke test (`npm run e2e`) has not been run on this version. Seven screens (Welcome, See, a drill, Explorer, Patterns, Compare, Stretch) opened in Electron shortly before it. **Never run on real Windows.**
+| Electron, Stockfish workers, local database | Done. The smoke test passes on Windows |
+| Today, session, Welcome, Progress, Settings | Done. A whole session was played through |
+| See, Patterns | Done. All drills run to the end except Rebuild, which was still going when the time limit came. "Go again" works |
+| Structures, Play, Games, review | Done. Holding an arrow key lands on the right move in a review. Not tried in the structures game viewer |
+| Position pack | 14 motifs, 12 structures, 600 drill positions, 250 quiet positions. `verify.ts` finds no problems. The foils of 11 motifs come from game positions in the pack (`8b-fill-foils.ts`) and share a guessed rating of 1400, or that of the puzzle they came from |
+| Backups, update line, game sync, background review | Done, tested with a stand-in for the desktop. **The live sites were never called**, and no update was ever installed |
+| The mine (`src/core/mine/generate.ts`) | Done. Every reviewed game is mined once. Ratings are guessed from line length and distance |
+| GitHub workflows | `ci`, `release` and Dependabot are in. `release` waits for a `main` branch, which does not exist yet |
+| Unattended pack build and `pack.yml` | Not started. The full build was never run end to end, and needs the Lichess puzzle file (311 MB) and broadcast files |
 
 ## Next, in order
-1. Run it on the owner's machine and take feedback.
-2. Run `npm run e2e`, then walk through Structures, Play, Games and a whole session. Fix the open points above.
-3. Fill the missing foils and get `npx tsx scripts/pack/verify.ts` to zero problems.
-4. Rename the motif "Loose piece" to "Hanging piece". It clashes with the Loose pieces lens and drill.
-5. Finish `AUTOMATION.md`: sync setting, background review, the mine, backups mounted, update line in Settings, then the workflows.
-6. Design gate on all screens, 21st.dev `check` on the interface code, accessibility pass.
-7. Test the installer, header and snap layouts on Windows. Remove `/lab`.
+1. Take the owner's feedback.
+2. Try game sync against the live sites with a name the owner gives.
+3. Design gate on all screens, 21st.dev `check` on the interface code, accessibility pass.
+4. Test the installer, header and snap layouts on Windows. Remove `/lab`.
+5. Make `main`, so that releases and quiet updates start. The owner decides when.
+6. Run the full pack build once, then add `pack.yml`.
+7. `npm audit` lists 9 known problems in packages (1 high). Not looked at yet.
 
 ## Decisions worth keeping
 - Colour appears only on the board and always means something. The interface is ink and paper.

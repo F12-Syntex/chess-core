@@ -10,7 +10,7 @@
 | Importing games | Give a Lichess or Chess.com name once. New games arrive at start and every few hours. Off until a name is given |
 | Pressing Review | Every new game is reviewed in the background while the machine is idle |
 | Someone writing puzzles | **The mine.** Positions from the learner's games are turned into exercises on their own machine, then checked by Stockfish before they are shown |
-| Running out of positions | When fewer than 20 unseen positions remain for an idea, the mine makes more |
+| Running out of positions | Every reviewed game goes through the mine once, so new positions keep coming |
 | Backups | One file a day, the last seven kept |
 | Updating | New versions download quietly and install on the next quit |
 
@@ -34,6 +34,6 @@ The only outside requests are game downloads for the name the learner typed in, 
 |---|---|---|
 | `ci.yml` | every push and pull request | types, unit tests, pack check, web build, Electron smoke test on Linux and Windows |
 | `release.yml` | push to `main` with a new version in `package.json` | runs all checks, tags, builds the Windows installer, publishes the release that the app updates from |
-| `pack.yml` | monthly | downloads fresh Lichess data, rebuilds and checks the pack, opens a pull request when it differs |
+| `pack.yml` (planned) | monthly | downloads fresh Lichess data, rebuilds and checks the pack, opens a pull request when it differs |
 
 Dependency updates come as grouped pull requests from Dependabot.
