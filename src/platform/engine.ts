@@ -375,17 +375,18 @@ export class StockfishEngine implements EngineClient {
 
 /* ------------------------------- shared ------------------------------- */
 
-const engines = new Map<"play" | "analysis", StockfishEngine>();
+type Role = "play" | "analysis" | "background";
+const engines = new Map<Role, StockfishEngine>();
 
-function shared(role: "play" | "analysis"): StockfishEngine {
+function shared(role: Role): StockfishEngine {
   let engine = engines.get(role);
   if (!engine) {
     const cores = typeof navigator === "undefined" ? 1 : (navigator.hardwareConcurrency ?? 2);
     // Two cores stay free for the interface. Both engines may run at once.
     const free = Math.max(1, cores - 2);
     engine = new StockfishEngine({
-      threads: Math.min(role === "play" ? 4 : 6, Math.max(1, Math.floor(free / 2))),
-      hash: role === "play" ? 32 : 64,
+      threads: role === "background" ? 1 : Math.min(role === "play" ? 4 : 6, Math.max(1, Math.floor(free / 2))),
+      hash: role === "analysis" ? 64 : 32,
       threaded: typeof crossOriginIsolated !== "undefined" && crossOriginIsolated,
       createWorker: (url) => new Worker(url, { name: `stockfish-${role}` }) as WorkerLike,
     });
@@ -399,9 +400,20 @@ export function getEngine(): EngineClient {
   return shared("play");
 }
 
-/** For long background work such as game review. */
+/** For a review the user is waiting for. */
 export function getAnalysisEngine(): EngineClient {
   return shared("analysis");
+}
+
+/** For work nobody is waiting for. One core, and never the engine a screen is using. */
+export function getBackgroundEngine(): EngineClient {
+  return shared("background");
+}
+
+/** Ends background work at once and gives its memory back. The next call to `getBackgroundEngine` starts afresh. */
+export function releaseBackgroundEngine(): void {
+  engines.get("background")?.dispose();
+  engines.delete("background");
 }
 
 export interface AnalyseGameOptions {

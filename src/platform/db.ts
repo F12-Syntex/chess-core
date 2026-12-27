@@ -9,6 +9,7 @@ import {
   type Backup,
   type SessionRecord,
 } from "./backup";
+import { gameKey } from "./pgn";
 
 export { DEFAULT_SETTINGS, type SessionRecord } from "./backup";
 
@@ -103,21 +104,39 @@ export function saveSettings(patch: Partial<Settings>): Promise<Settings> {
   });
 }
 
+/* -------------------------------- notes ------------------------------- */
+
+/** Small facts the app keeps for itself, such as how far a sync got. */
+export async function readNote<T>(key: string): Promise<T | undefined> {
+  return (await getDb().kv.get(`note:${key}`))?.value as T | undefined;
+}
+
+export async function writeNote(key: string, value: unknown): Promise<void> {
+  await getDb().kv.put({ key: `note:${key}`, value });
+}
+
 /* -------------------------------- games ------------------------------- */
 
 export async function saveGame(game: GameRecord): Promise<void> {
   await getDb().games.put(game);
 }
 
-/** For imports. Games already here, by id, are left alone. Returns how many were new. */
+/** For imports. Games already here, by id or by what was played, are left alone. Returns how many were new. */
 export function addGames(games: GameRecord[]): Promise<number> {
   const db = getDb();
   return db.transaction("rw", db.games, async () => {
     const known = await db.games.bulkGet(games.map((g) => g.id));
-    const fresh = new Map(games.filter((_, i) => !known[i]).map((g) => [g.id, g]));
+    const near = await db.games.where("createdAt").anyOf(games.map((g) => g.createdAt)).toArray();
+    const here = new Set(near.map(gameKey));
+    const fresh = new Map(games.filter((g, i) => !known[i] && !here.has(gameKey(g))).map((g) => [gameKey(g), g]));
     await db.games.bulkAdd([...fresh.values()]);
     return fresh.size;
   });
+}
+
+/** Adds to a game that is still here. Does nothing when it was deleted in the meantime. */
+export async function updateGame(id: string, change: Partial<Omit<GameRecord, "id">>): Promise<void> {
+  await getDb().games.update(id, change);
 }
 
 /** Newest first. */

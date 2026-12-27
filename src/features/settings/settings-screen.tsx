@@ -11,6 +11,7 @@ import { playSound } from "@/platform/sound";
 import { Board } from "@/ui/board";
 import { Button, Dialog, List, Page, PageHeader, Row, Section, Segmented, Slider, Switch } from "@/ui/kit";
 import { useWindowTitle } from "@/ui/shell/title-store";
+import { GamesSection } from "./games-section";
 import { UpdatesRow } from "./updates-row";
 
 const PREVIEW = "r1bq1rk1/ppp2ppp/2n2n2/3p4/1b1P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 8";
@@ -74,6 +75,7 @@ export function SettingsScreen() {
         </List>
       </Section>
 
+      <GamesSection settings={settings} set={set} />
       <Data />
       <About />
     </Page>
@@ -135,7 +137,7 @@ function Data() {
 
   return (
     <Section title="Your data" className="mb-12">
-      <p className="-mt-2 mb-2 text-ink-2">Everything stays on this computer. A backup is one file.</p>
+      <p className="-mt-2 mb-2 text-ink-2">Everything stays on this computer. A backup is one file, and the app keeps one from each of the last seven days.</p>
       <List>
         <Row title="Export" detail={detail("export", "Answers, games, sessions and settings.")} trail={<Button size="sm" onClick={() => void exportData()}>Export</Button>} />
         <Row title="Import" detail={detail("import", "Puts a backup in the place of what is here.")} trail={<Button size="sm" onClick={() => void chooseFile()}>Import</Button>} />

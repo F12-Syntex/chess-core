@@ -20,6 +20,9 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedMotion: false,
   onboarded: false,
   displayName: "",
+  lichess: "",
+  chesscom: "",
+  autoReview: true,
 };
 
 /** One day's session: the plan, and how far it got. */
@@ -71,6 +74,9 @@ export function cleanSettings(value: unknown): Settings {
     reducedMotion: bool("reducedMotion"),
     onboarded: bool("onboarded"),
     displayName: isStr(v.displayName) ? v.displayName.slice(0, 80) : d.displayName,
+    lichess: isStr(v.lichess) ? v.lichess.trim().slice(0, 40) : d.lichess,
+    chesscom: isStr(v.chesscom) ? v.chesscom.trim().slice(0, 40) : d.chesscom,
+    autoReview: bool("autoReview"),
   };
 }
 

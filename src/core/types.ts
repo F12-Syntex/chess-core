@@ -458,4 +458,9 @@ export interface Settings {
   reducedMotion: boolean;
   onboarded: boolean;
   displayName: string;
+  /** Names on the sites games are fetched from. Empty means off. */
+  lichess: string;
+  chesscom: string;
+  /** Review new games in the background. */
+  autoReview: boolean;
 }

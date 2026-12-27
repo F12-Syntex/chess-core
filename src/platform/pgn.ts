@@ -284,6 +284,11 @@ export function sideOf(game: ImportedGame, name: string): Color | null {
   return same(game.headers.White) ? "w" : same(game.headers.Black) ? "b" : null;
 }
 
+/** The same for one game however it arrived: sites and files differ in headers, not in players, start and moves. */
+export function gameKey({ createdAt, white, black, pgn }: Pick<GameRecord, "createdAt" | "white" | "black" | "pgn">): string {
+  return [createdAt, white, black, pgn.slice(pgn.lastIndexOf("]\n") + 1).replace(/\s+/g, " ").trim()].join("|");
+}
+
 export function toGameRecord(game: ImportedGame, userColor: Color, now = Date.now()): GameRecord {
   const { headers, moves, result, startFen } = game;
   const white = headers.White && headers.White !== "?" ? headers.White : "White";

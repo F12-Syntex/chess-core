@@ -69,7 +69,7 @@ export function GamesScreen() {
       {games === undefined && late && <div className="flex flex-col gap-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[52px]" />)}</div>}
       {games?.length === 0 && (
         <Empty title="No games yet" action={<div className="flex gap-2"><Button variant="primary" onClick={() => setImporting(true)}>Import games</Button><Button onClick={() => router.push("/play/")}>Play one</Button></div>}>
-          Bring in a PGN from anywhere you play, or play Stockfish here.
+          Bring in a PGN from anywhere you play, or play Stockfish here. Give your Lichess or Chess.com name in Settings and games arrive on their own.
         </Empty>
       )}
       {games && games.length > 0 && (
