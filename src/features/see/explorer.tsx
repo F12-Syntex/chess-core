@@ -177,7 +177,7 @@ function Explorer({ first, failed }: { first: Game; failed?: string }) {
             title={<RiseText key={title}>{title}</RiseText>}
             help={help && <RiseText key={help}>{help}</RiseText>}
             footer={
-              marking ? <><Button variant="primary" onClick={openGuess}>Open the lens</Button><Button variant="quiet" onClick={() => setGuess(null)}>Cancel</Button></>
+              marking ? <><Button variant="primary" onClick={openGuess}>Open the view</Button><Button variant="quiet" onClick={() => setGuess(null)}>Cancel</Button></>
                 : guess ? <Button variant="primary" onClick={() => setGuess(null)}>Go on looking</Button>
                 : <>
                     <Button variant="primary" onClick={() => void fresh()}>Another position</Button>
@@ -192,7 +192,7 @@ function Explorer({ first, failed }: { first: Game; failed?: string }) {
                 <label className="mt-auto flex items-center gap-4 border-t border-line pt-4">
                   <span className="min-w-0 flex-1">
                     <span className="block text-body font-semibold">Guess first</span>
-                    <span className="block text-small text-ink-2">Mark the squares yourself before a lens opens.</span>
+                    <span className="block text-small text-ink-2">Mark the squares yourself before a view opens.</span>
                   </span>
                   <Switch label="Guess first" checked={guessing} onCheckedChange={setGuessing} />
                 </label>

@@ -25,7 +25,7 @@ export function MixedScreen() {
   return (
     <MixedRunner
       key={round} step={step} onProgress={setProgress} onDone={() => {}}
-      recap={{ again: () => { setProgress(0); setRound((r) => r + 1); }, exit: <ButtonLink href="/patterns/" variant="quiet">All patterns</ButtonLink> }}
+      recap={{ again: () => { setProgress(0); setRound((r) => r + 1); }, exit: <ButtonLink href="/patterns/" variant="quiet">All tactics</ButtonLink> }}
     />
   );
 }

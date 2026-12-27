@@ -11,7 +11,7 @@ export interface DockItem { id: string; name: string; hint: string; key: string;
  * Icons never move. The line underneath names the lens and says what it found, or, while you point at
  * another lens, what that one is for.
  */
-export function LensDock({ items, value, onChange, note, className, label = "Lenses", keys = true, names = true }: {
+export function LensDock({ items, value, onChange, note, className, label = "Board views", keys = true, names = true }: {
   items: DockItem[]; value: string | null; onChange: (id: string | null) => void;
   /** What the active lens found, one sentence. Shown even when there is nothing to draw. */
   note?: string;

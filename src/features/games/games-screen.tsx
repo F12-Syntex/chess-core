@@ -57,7 +57,7 @@ export function GamesScreen() {
   const counts = lensCounts(games ?? []);
   const turns = counts.reduce((n, c) => n + c.n, 0);
   const lead = turns >= 3
-    ? `${counts[0].n} of your ${turns} turning points would have shown in the ${getLens(counts[0].lens).name.toLowerCase()} lens.`
+    ? `${counts[0].n} of your ${turns} turning points would have shown in the ${getLens(counts[0].lens).name.toLowerCase()} view.`
     : "Your own mistakes are the best training there is. They come back as exercises.";
 
   return (
@@ -101,8 +101,8 @@ function GameRow({ game: g, onDelete }: { game: GameRecord; onDelete: () => void
         </span>
         <span className="flex shrink-0 items-center gap-4 text-ink-2">
           {counts.map(({ lens, n }) => (
-            <span key={lens} title={`${n} in the ${getLens(lens).name.toLowerCase()} lens`} className="tnum flex items-center gap-1.5 text-small">
-              <LensIcon id={lens} size={18} /><span aria-hidden>{n}</span><span className="sr-only">{n} in the {getLens(lens).name.toLowerCase()} lens</span>
+            <span key={lens} title={`${n} in the ${getLens(lens).name.toLowerCase()} view`} className="tnum flex items-center gap-1.5 text-small">
+              <LensIcon id={lens} size={18} /><span aria-hidden>{n}</span><span className="sr-only">{n} in the {getLens(lens).name.toLowerCase()} view</span>
             </span>
           ))}
         </span>

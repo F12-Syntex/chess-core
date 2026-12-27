@@ -119,7 +119,7 @@ export function blinkGames(games: GameRecord[]): BlinkGame[] {
 }
 
 export function blinkSentence(list: BlinkGame[]): string {
-  const goal = "Falling is the goal, because it means you see it without the lens.";
+  const goal = "Falling is the goal, because it means you see it without help.";
   if (list.length < 6) return goal;
   const k = Math.min(5, Math.floor(list.length / 2));
   const a = Math.round(mean(list.slice(0, k).map((g) => g.blinks)));

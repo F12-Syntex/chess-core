@@ -66,7 +66,7 @@ export function SettingsScreen() {
               options={[{ value: "10", label: "10 min" }, { value: "20", label: "20 min" }, { value: "30", label: "30 min" }]} />
           } />
           <Level rating={settings.rating} onSave={(rating) => set({ rating })} />
-          <Row title="Look again" detail="In a game, pause before a move that gives a lot away and name the lens to use." trail={
+          <Row title="Look again" detail="In a game, pause before a move that gives a lot away and name the view that helps." trail={
             <Switch label="Look again" checked={settings.lookAgain} onCheckedChange={(lookAgain) => set({ lookAgain })} />
           } />
           <Row title="Engine" detail={depth.detail} trail={

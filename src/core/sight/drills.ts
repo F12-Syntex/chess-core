@@ -7,7 +7,7 @@ export const SIGHT_DRILLS: SightDrill[] = [
     prompt: "Tap every piece that nobody defends, on both sides. There may be none.",
   },
   {
-    id: "contact", name: "Contact", lens: "tension",
+    id: "contact", name: "Winning captures", lens: "tension",
     trains: "Seeing what can be taken at a profit before you think about plans.",
     prompt: "Tap everything you can win by capturing it now.",
   },
@@ -32,12 +32,12 @@ export const SIGHT_DRILLS: SightDrill[] = [
     prompt: "Follow the moves in your head, then answer.",
   },
   {
-    id: "rebuild", name: "Rebuild", lens: "control",
+    id: "rebuild", name: "Rebuild the position", lens: "control",
     trains: "Remembering pieces as groups that work together instead of one by one.",
     prompt: "Look at the position, then put the missing pieces back.",
   },
   {
-    id: "skeleton", name: "Skeleton", lens: "skeleton",
+    id: "skeleton", name: "Pawns only", lens: "skeleton",
     trains: "Reading the pawns on their own, since they decide where the pieces belong.",
     prompt: "Look only at the pawns, then answer.",
   },

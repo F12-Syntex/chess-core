@@ -22,9 +22,12 @@ export function PatternsScreen() {
         lead="Fourteen ideas. Learn each one from two positions, then follow it into positions that look less and less alike. A mixed set never says what to look for."
         action={<ButtonLink href="/patterns/mixed/" variant="primary">Start a mixed set</ButtonLink>}
       />
-      <div className="mb-1 flex justify-end pr-[30px]">
-        <p className="flex w-[132px] justify-between text-tiny text-ink-3"><span>Looks alike</span><span>Unrelated</span></p>
-      </div>
+      {/* The axis only means something once a line is drawn. */}
+      {skills && [...skills.values()].some((s) => s.accuracy.some((a) => a !== null)) && (
+        <div className="mb-1 flex justify-end pr-[30px]">
+          <p className="flex w-[132px] justify-between text-tiny text-ink-3"><span>Looks alike</span><span>Unrelated</span></p>
+        </div>
+      )}
       <div className="h-px bg-line" />
       <List>
         {ORDER.map((m) => {
@@ -33,7 +36,7 @@ export function PatternsScreen() {
             <Row
               key={m} href={`/patterns/motif/?id=${m}`} title={MOTIF_BY_ID[m].name} className="py-3.5"
               detail={skills ? ((s && standing(s)) ?? MOTIF_BY_ID[m].idea) : " "}
-              trail={<span className="h-9 w-[132px] shrink-0">{s && <TransferCurve values={s.accuracy} current={s.accuracy.some((a) => a !== null) ? s.rung : undefined} />}</span>}
+              trail={<span className="h-9 w-[132px] shrink-0">{s && s.accuracy.some((a) => a !== null) && <TransferCurve values={s.accuracy} current={s.rung} />}</span>}
             />
           );
         })}

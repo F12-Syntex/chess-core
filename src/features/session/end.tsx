@@ -50,7 +50,7 @@ export function End({ today, level, onDone }: { today: Today; level?: LevelChang
             {moves.map((m) => (
               <Row
                 key={m.after.motif} title={MOTIF_BY_ID[m.after.motif].name} detail={<span className="tnum">{words(m)}</span>}
-                trail={
+                trail={m.after.accuracy.some((v) => v !== null) &&
                   <span className="relative shrink-0">
                     <span aria-hidden className="absolute inset-0 opacity-25"><TransferCurve values={m.before.accuracy} /></span>
                     <TransferCurve values={m.after.accuracy} className="relative" />

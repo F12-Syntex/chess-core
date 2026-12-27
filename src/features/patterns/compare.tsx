@@ -215,7 +215,7 @@ function Match({ motif, pair, onStretch }: { motif: MotifId; pair: [Exercise, Ex
               <p className="text-body text-ink-2"><b className="font-semibold text-ink">It fails when this happens.</b> {info.trap}</p>
             </div>
             <div className="mt-auto flex items-center gap-2 pt-3">
-              <Button variant="primary" onClick={onStretch}>Go to Stretch</Button>
+              <Button variant="primary" onClick={onStretch}>Practise it</Button>
               <KeyTip label="Watch both lines to the end" k="P"><Button onClick={() => void playOut()} disabled={!seen}>Play both out</Button></KeyTip>
               <RoleList roles={roles.map((r) => ({ id: r.id, label: r.label, done: true }))} current={focus} onPoint={setFocus} className="ml-auto @max-[900px]:hidden" />
             </div>

@@ -25,7 +25,7 @@ type Props = RunnerProps<"mixed"> & { recap?: Recap };
 export function MixedRunner(props: Props) {
   const { skills, count } = props.step;
   const { data, error, retry } = useLoad(() => buildMixed(skills, count), `${skills.join()}|${count}`);
-  if (error || data?.length === 0) return <StageMessage title="Nothing to mix yet" help={error ?? "There are no positions left for these patterns."} action="Try again" onAction={retry} />;
+  if (error || data?.length === 0) return <StageMessage title="Nothing to mix yet" help={error ?? "There are no positions left for these tactics."} action="Try again" onAction={retry} />;
   if (!data) return <StageLoading />;
   return <Mixed {...props} items={data} />;
 }
@@ -147,7 +147,7 @@ function Mixed({ onProgress, onDone, doneLabel = "Done", recap, items }: Props &
             ? <Button variant="primary" onClick={next}>{last ? (recap ? "Finish" : doneLabel) : "Next"}</Button>
             : <>
                 <KeyTip label={now.none ? "There is something" : "No tactic in this position"} k="N"><Button onClick={none} disabled={solve.phase !== "solve"}>{now.none ? "Look for an idea again" : "Nothing here"}</Button></KeyTip>
-                {!now.helped && <KeyTip label="Counts as solved with help" k="H"><Button variant="quiet" onClick={help} disabled={solve.phase !== "solve"}>Use a lens</Button></KeyTip>}
+                {!now.helped && <KeyTip label="Counts as solved with help" k="H"><Button variant="quiet" onClick={help} disabled={solve.phase !== "solve"}>Use a board view</Button></KeyTip>}
               </>}
         >
           {say ? (
@@ -155,7 +155,7 @@ function Mixed({ onProgress, onDone, doneLabel = "Done", recap, items }: Props &
               <p className="text-body">{say.text}</p>
               {say.more && <p className="text-body text-ink-2">{say.more}</p>}
             </Rise>
-          ) : now.helped && !look.lens && <Rise><p className="text-body text-ink-2">Pick a lens below the board, or press 1 to 7.</p></Rise>}
+          ) : now.helped && !look.lens && <Rise><p className="text-body text-ink-2">Pick a view below the board, or press 1 to 7.</p></Rise>}
         </Panel>
       }
     />
@@ -173,7 +173,7 @@ function reveal(item: MixedItem, o: Outcome, none: boolean): { title: string; te
     return {
       title: o.correct ? `That was ${name}` : `There was ${name}`,
       text: `${o.correct ? "" : `${first} was the way in. `}${explainExercise(ex)}`,
-      more: `The ${lens} lens would have shown it. ${MOTIF_BY_ID[ex.motif].question}`,
+      more: `The ${lens} view would have shown it. ${MOTIF_BY_ID[ex.motif].question}`,
     };
   }
   const played = o.slip ? sanOf(item.fen, o.slip) : "";

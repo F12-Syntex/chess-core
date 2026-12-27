@@ -127,9 +127,9 @@ function Setup({ fen: fenParam, side: sideParam, structure: structureParam, wait
             </div>
             <div>
               <h2 className="mb-2.5 text-head">Start from</h2>
-              <Segmented label="Start from" className="w-full" options={[{ value: "start", label: "Move one" }, { value: "structure", label: "Structure" }, { value: "fen", label: "Position" }]} value={from} onChange={setFrom} />
+              <Segmented label="Start from" className="w-full" options={[{ value: "start", label: "Move one" }, { value: "structure", label: "Pawn plan" }, { value: "fen", label: "Position" }]} value={from} onChange={setFrom} />
               {from === "structure" && (
-                <motion.div {...rise} role="radiogroup" aria-label="Structure" className="-mx-1 mt-3">
+                <motion.div {...rise} role="radiogroup" aria-label="Pawn plan" className="-mx-1 mt-3">
                   {STRUCTURES.map((s) => (
                     <button key={s.id} type="button" role="radio" aria-checked={s.id === structure} onClick={() => { setStructure(s.id); setGiven(null); setTurn((n) => n + 1); }}
                       className={cn("flex h-9 w-full items-center justify-between rounded-[10px] px-3 text-left font-medium transition-colors duration-150", s.id === structure ? "text-ink" : "text-ink-2 hover:bg-hover hover:text-ink")}>
@@ -196,7 +196,7 @@ function Game({ game, onNew }: { game: LiveGame; onNew: () => void }) {
         panel={ending ? (
           <Panel
             title={endingTitle(ending, game.side)}
-            help={[endingDetail(ending), `${plural(Math.ceil(match.sans.length / 2), "move")}, ${plural(blink.count, "blink").toLowerCase()}.`, usual !== null && `Your last ${before.length} games averaged ${usual} blinks.`].filter(Boolean).join(" ")}
+            help={[endingDetail(ending), `${plural(Math.ceil(match.sans.length / 2), "move")}, you used the board views ${blink.count === 1 ? "once" : `${blink.count} times`}.`, usual !== null && `Your last ${before.length} games averaged ${usual}.`].filter(Boolean).join(" ")}
             footer={saved
               ? <><Button variant="primary" onClick={review}>Review the game</Button><Button onClick={onNew}>New game</Button></>
               : <Button variant="primary" onClick={onNew}>New game</Button>}

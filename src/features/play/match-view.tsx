@@ -42,7 +42,7 @@ function LookAgain({ lens, onAgain, onPlay }: { lens: LensId; onAgain: () => voi
   const { name, question } = getLens(lens);
   return (
     <Panel
-      title="Look again" help={`This move gives a lot away. Try the ${name.toLowerCase()} lens.`}
+      title="Look again" help={`This move gives a lot away. Try the ${name.toLowerCase()} view.`}
       footer={<><Button variant="primary" onClick={onAgain}>Take another look</Button><Button onClick={onPlay}>Play it anyway</Button></>}
     >
       <motion.div {...rise} className="flex items-start gap-3 pt-1">
@@ -60,7 +60,7 @@ export function PlayingPanel({ match, blinks, startFen, title, state, actions }:
   const status = match.failed ? "The engine did not answer." : match.note ?? (match.userTurn ? "Your move." : "Stockfish is thinking.");
   return (
     <Panel
-      title={<span className="flex items-baseline justify-between gap-4"><span className="truncate">{title}</span>{blinks > 0 && <span className="tnum shrink-0 text-small font-normal tracking-normal text-ink-3">{plural(blinks, "blink")}</span>}</span>}
+      title={<span className="flex items-baseline justify-between gap-4"><span className="truncate">{title}</span>{blinks > 0 && <span className="tnum shrink-0 text-small font-normal tracking-normal text-ink-3">{plural(blinks, "look")}</span>}</span>}
       help={`${status}${state && !match.failed ? ` ${state}` : ""}`}
       footer={
         match.failed
@@ -69,7 +69,7 @@ export function PlayingPanel({ match, blinks, startFen, title, state, actions }:
       }
     >
       {match.sans.length < 2
-        ? <p className="max-w-[34ch] text-body text-ink-2">Hold Space to look through a lens. Let go and it is gone. Keys 1 to 7 choose which one.</p>
+        ? <p className="max-w-[34ch] text-body text-ink-2">Stuck? Hold Space and the board shows you something, such as which pieces nobody guards. Keys 1 to 7 choose what it shows.</p>
         : <MoveList startFen={startFen} sans={match.sans} />}
     </Panel>
   );

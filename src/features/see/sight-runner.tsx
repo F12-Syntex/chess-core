@@ -266,7 +266,7 @@ export function SightRunner({ step, onProgress, onDone, doneLabel = "Done", reca
             <Rise key={`explain${item.id}`} delay={0.06} className="flex flex-col gap-3">
               <p className="text-body">{item.explain}</p>
               {said?.key && <p className="text-small text-ink-2">{said.key}</p>}
-              {native && !look.lens && !current.grade!.passed && <p className="text-small text-ink-2">In a game, the {getLens(native).name.toLowerCase()} lens shows the same thing.</p>}
+              {native && !look.lens && !current.grade!.passed && <p className="text-small text-ink-2">In a game, the {getLens(native).name.toLowerCase()} view shows the same thing.</p>}
             </Rise>
           )}
         </Panel>

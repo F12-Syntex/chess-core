@@ -49,7 +49,7 @@ export function SeeScreen() {
           <div className="size-[196px] shrink-0"><Board fen={SHOWN} scene={scene} coordinates={false} className="rounded-[12px]" label="A position seen through the control lens" /></div>
           <div className="min-w-0">
             <h2 className="text-title">Look at any position</h2>
-            <p className="mt-1.5 max-w-[44ch] text-body text-ink-2">Seven lenses on any board. Play moves for both sides and watch what each one changes, or paste a position or a game of your own.</p>
+            <p className="mt-1.5 max-w-[44ch] text-body text-ink-2">Seven ways to look at any board. Play moves for both sides and watch what each one changes, or paste a position or a game of your own.</p>
             <ButtonLink href="/see/explore/" className="mt-4">Open the explorer</ButtonLink>
           </div>
         </div>

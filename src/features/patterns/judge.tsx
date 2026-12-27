@@ -57,7 +57,7 @@ function NoCases({ motif, example, nav, onProgress, onStretch }: { motif: MotifI
   useProgress(1, onProgress);
   return (
     <StageMessage
-      above={nav} title="No near misses here yet" help={`The pack has no positions where ${noun(motif)} looks right and fails.`} action="Go to Stretch" onAction={onStretch}
+      above={nav} title="No traps here yet" help={`The pack has no positions where ${noun(motif)} looks right and fails.`} action="Practise it" onAction={onStretch}
       board={<BoardPad><Board fen={motifFen(example)} orientation={turnOf(example.fen)} scene={motifScene(example)} /></BoardPad>}
     />
   );
@@ -158,7 +158,7 @@ function JudgeSet({ motif, nav, onProgress, recap, cases }: { motif: MotifId; na
             : <>
                 <KeyTip label="It works" k="Y"><Button className="min-w-[88px]" onClick={() => answer(true)}>Yes</Button></KeyTip>
                 <KeyTip label="It fails" k="N"><Button className="min-w-[88px]" onClick={() => answer(false)}>No</Button></KeyTip>
-                {!helped && <KeyTip label="Counts as answered with help" k="H"><Button variant="quiet" onClick={help}>Use a lens</Button></KeyTip>}
+                {!helped && <KeyTip label="Counts as answered with help" k="H"><Button variant="quiet" onClick={help}>Use a board view</Button></KeyTip>}
               </>}
         >
           {over && (

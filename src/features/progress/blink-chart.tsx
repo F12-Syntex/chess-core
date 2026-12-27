@@ -17,12 +17,12 @@ export function BlinkChart({ games }: { games: BlinkGame[] }) {
           <line x1={0} x2={100} y1={100} y2={100} stroke="var(--line-strong)" vectorEffect="non-scaling-stroke" />
           <path d={d} fill="none" stroke="var(--ink)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <ul aria-label="Blinks per game, oldest first">
+        <ul aria-label="Looks per game, oldest first">
           {games.map((g, i) => {
             const end = i === 0 || i === games.length - 1;
             return (
               <li key={g.id} className="absolute size-7 -translate-x-1/2 -translate-y-1/2" style={{ left: `${x(i)}%`, top: `${y(g.blinks)}%` }}>
-                <Tooltip content={<span className="tnum">{g.blinks} {g.blinks === 1 ? "blink" : "blinks"} against {g.rival || "an unnamed opponent"}, {day(g.at)}</span>}>
+                <Tooltip content={<span className="tnum">{g.blinks} {g.blinks === 1 ? "look" : "looks"} against {g.rival || "an unnamed opponent"}, {day(g.at)}</span>}>
                   <button type="button" aria-label={`${g.blinks} against ${g.rival || "an unnamed opponent"}, ${day(g.at)}`} className="group grid size-full place-items-center rounded-full">
                     <span className="size-[9px] rounded-full bg-ink shadow-[0_0_0_2px_var(--sheet)] transition-transform duration-150 group-hover:scale-125" />
                   </button>

@@ -31,7 +31,7 @@ export function Palette({ open, onOpenChange, items }: { open: boolean; onOpenCh
           <Command loop filter={match} className="flex max-h-[56vh] flex-col">
             <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-5">
               <MagnifyingGlass size={18} weight="bold" className="text-ink-3" />
-              <Command.Input autoFocus placeholder="Find a drill, pattern or structure" className="h-full flex-1 bg-transparent text-[16px] placeholder:text-ink-3 focus-visible:outline-none" />
+              <Command.Input autoFocus placeholder="Find a drill, tactic or pawn plan" className="h-full flex-1 bg-transparent text-[16px] placeholder:text-ink-3 focus-visible:outline-none" />
               <Kbd>Esc</Kbd>
             </div>
             <Command.List className="scroll-area min-h-0 flex-1 p-2">

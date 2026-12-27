@@ -19,12 +19,12 @@ import { motifName } from "./lib/motif-words";
 
 const COUNT = 8;
 type Mode = "compare" | "ladder" | "judge";
-const MODES: { value: Mode; label: string }[] = [{ value: "compare", label: "Compare" }, { value: "ladder", label: "Stretch" }, { value: "judge", label: "Judge" }];
+const MODES: { value: Mode; label: string }[] = [{ value: "compare", label: "Learn" }, { value: "ladder", label: "Practise" }, { value: "judge", label: "Spot the trap" }];
 
 export function MotifScreen() {
   const q = useSearchParams();
   const id = q.get("id"), mode = q.get("mode");
-  if (!MOTIFS.some((m) => m.id === id)) return <Page><Empty title="There is no pattern with that name" action={<ButtonLink href="/patterns/" variant="primary">See all patterns</ButtonLink>} /></Page>;
+  if (!MOTIFS.some((m) => m.id === id)) return <Page><Empty title="There is no tactic with that name" action={<ButtonLink href="/patterns/" variant="primary">See all tactics</ButtonLink>} /></Page>;
   return <Motif key={id} id={id as MotifId} mode={MODES.some((m) => m.value === mode) ? (mode as Mode) : "compare"} />;
 }
 
@@ -39,11 +39,11 @@ function Motif({ id, mode }: { id: MotifId; mode: Mode }) {
 
   const back = (
     <Link href="/patterns/" className="-ml-2 inline-flex items-center gap-1 rounded-[9px] py-1 pl-1.5 pr-2.5 text-small font-medium text-ink-2 hover:bg-hover hover:text-ink">
-      <CaretLeft size={14} weight="bold" />Patterns
+      <CaretLeft size={14} weight="bold" />Tactics
     </Link>
   );
   const nav = <div className="flex w-full items-center justify-between gap-3">{back}<Segmented size="sm" label="Ways to practise" options={MODES} value={mode} onChange={setMode} /></div>;
-  const recap = { again, exit: <ButtonLink href="/patterns/" variant="quiet">All patterns</ButtonLink> };
+  const recap = { again, exit: <ButtonLink href="/patterns/" variant="quiet">All tactics</ButtonLink> };
 
   if (mode === "compare") return <Compare motif={id} header={nav} onStretch={() => setMode("ladder")} />;
   if (mode === "judge") return <Judge key={round} motif={id} nav={nav} onProgress={setProgress} recap={recap} onStretch={() => setMode("ladder")} />;

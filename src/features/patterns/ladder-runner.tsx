@@ -158,7 +158,7 @@ function Ladder({ step, onProgress, onDone, doneLabel = "Done", recap, nav, pack
                 {last && !outcome!.correct && <Button variant="quiet" onClick={() => { setTotal(total + 1); goOn(); }}>One more like this</Button>}
               </>
             : <>
-                {hints < 3 && <KeyTip label={["What to look for", "Open a lens", "Show the piece"][hints]} k="H"><Button onClick={hint} disabled={solve.phase !== "solve"}>{hints ? "Another hint" : "Hint"}</Button></KeyTip>}
+                {hints < 3 && <KeyTip label={["What to look for", "Open a board view", "Show the piece"][hints]} k="H"><Button onClick={hint} disabled={solve.phase !== "solve"}>{hints ? "Another hint" : "Hint"}</Button></KeyTip>}
                 <Button variant="quiet" className={hints < 3 ? undefined : "-ml-4"} onClick={solve.concede} disabled={solve.phase !== "solve"}>Show the answer</Button>
               </>}
         >
@@ -176,7 +176,7 @@ function Ladder({ step, onProgress, onDone, doneLabel = "Done", recap, nav, pack
             <div className="flex flex-col gap-5">
               <Distance rung={ex.rung} />
               {hints >= 1 && <Rise className="border-t border-line pt-4"><p className="text-body">{info.cue}</p></Rise>}
-              {hints >= 2 && <Rise><p className="text-body text-ink-2">The {getLens(now.lens).name.toLowerCase()} lens is open on the board. {getLens(now.lens).question}</p></Rise>}
+              {hints >= 2 && <Rise><p className="text-body text-ink-2">The {getLens(now.lens).name.toLowerCase()} view is open on the board. {getLens(now.lens).question}</p></Rise>}
               {hints >= 3 && solve.nextFrom && <Rise><p className="text-body text-ink-2">The piece that moves stands on {solve.nextFrom}.</p></Rise>}
             </div>
           )}
