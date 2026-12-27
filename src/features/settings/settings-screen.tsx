@@ -21,6 +21,7 @@ const DEPTHS = [
   { value: "normal", label: "Normal", depth: 16, detail: "A moment per move. Right for most reviews." },
   { value: "deep", label: "Deep", depth: 20, detail: "A few seconds per move. Better in quiet positions." },
 ] as const;
+const TODAY_LOOK = { focus: "Only what to do now.", plan: "The whole session, step by step.", overview: "The next step, what follows, and your biggest recent mistake." } as const;
 type Depth = (typeof DEPTHS)[number]["value"];
 const depthOf = (n: number) => DEPTHS.reduce((a, d) => (Math.abs(d.depth - n) < Math.abs(a.depth - n) ? d : a));
 
@@ -47,6 +48,14 @@ export function SettingsScreen() {
             <Row title="Pieces" trail={
               <Segmented size="sm" label="Pieces" value={settings.pieceSet} onChange={(pieceSet) => set({ pieceSet })}
                 options={[{ value: "cut", label: "Cut" }, { value: "classic", label: "Classic" }]} />
+            } />
+            <Row title="Today screen" detail={TODAY_LOOK[settings.todayLook]} trail={
+              <Segmented size="sm" label="Today screen" value={settings.todayLook} onChange={(todayLook) => set({ todayLook })}
+                options={[{ value: "focus", label: "One step" }, { value: "plan", label: "Plan" }, { value: "overview", label: "Overview" }]} />
+            } />
+            <Row title="Tactics screen" trail={
+              <Segmented size="sm" label="Tactics screen" value={settings.tacticsLook} onChange={(tacticsLook) => set({ tacticsLook })}
+                options={[{ value: "list", label: "List" }, { value: "pictures", label: "Pictures" }]} />
             } />
             <Row title="Coordinates" trail={<Switch label="Coordinates" checked={settings.showCoordinates} onCheckedChange={(showCoordinates) => set({ showCoordinates })} />} />
             <Row title="Reduce motion" detail="Pieces and pages change without gliding." trail={<Switch label="Reduce motion" checked={settings.reducedMotion} onCheckedChange={(reducedMotion) => set({ reducedMotion })} />} />

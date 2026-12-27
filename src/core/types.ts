@@ -456,6 +456,9 @@ export interface Settings {
   /** Pause before a move that throws the game away, and ask to look again. */
   lookAgain: boolean;
   reducedMotion: boolean;
+  /** How Today and Tactics are laid out. */
+  todayLook: "focus" | "plan" | "overview";
+  tacticsLook: "list" | "pictures";
   onboarded: boolean;
   displayName: string;
   /** Names on the sites games are fetched from. Empty means off. */

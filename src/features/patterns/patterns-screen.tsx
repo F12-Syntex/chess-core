@@ -4,14 +4,16 @@ import { useMemo } from "react";
 import { MOTIFS as ORDER, motifSkill } from "@/core/learn";
 import { MOTIF_BY_ID } from "@/core/motifs/content";
 import { useKeys } from "@/features/see/lib/use-keys";
-import { useAttempts } from "@/platform/hooks";
+import { useAttempts, useSettings } from "@/platform/hooks";
 import { ButtonLink, List, Page, PageHeader, Row, TransferCurve } from "@/ui/kit";
 import { useWindowTitle } from "@/ui/shell/title-store";
+import { Pictures } from "./pictures";
 import { standing } from "./lib/motif-words";
 
 export function PatternsScreen() {
   const router = useRouter();
   const attempts = useAttempts();
+  const { settings, ready } = useSettings();
   useWindowTitle("Tactics");
   useKeys({ Enter: () => router.push("/patterns/mixed/") });
   const skills = useMemo(() => attempts && new Map(ORDER.map((m) => [m, motifSkill(m, attempts)])), [attempts]);
@@ -22,6 +24,7 @@ export function PatternsScreen() {
         lead="Fourteen ideas. Learn each one from two positions, then follow it into positions that look less and less alike. A mixed set never says what to look for."
         action={<ButtonLink href="/patterns/mixed/" variant="primary">Start a mixed set</ButtonLink>}
       />
+      {!ready ? null : settings.tacticsLook === "pictures" ? <Pictures skills={skills} /> : <>
       {/* The axis only means something once a line is drawn. */}
       {skills && [...skills.values()].some((s) => s.accuracy.some((a) => a !== null)) && (
         <div className="mb-1 flex justify-end pr-[30px]">
@@ -41,6 +44,7 @@ export function PatternsScreen() {
           );
         })}
       </List>
+      </>}
     </Page>
   );
 }

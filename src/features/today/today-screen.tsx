@@ -13,6 +13,8 @@ import { Board } from "@/ui/board";
 import { Button, Panel, Stage } from "@/ui/kit";
 import { useWindowTitle } from "@/ui/shell/title-store";
 import { useExample } from "./example";
+import { OverviewView } from "./overview-view";
+import { PlanView } from "./plan-view";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -27,8 +29,12 @@ export function TodayScreen() {
 
 function Loaded() {
   const today = useToday();
+  const { settings } = useSettings();
   useWindowTitle("Today");
-  return today ? <TodayView key={today.date} today={today} /> : null;
+  if (!today) return null;
+  if (settings.todayLook === "plan") return <PlanView key={today.date} today={today} />;
+  if (settings.todayLook === "overview") return <OverviewView key={today.date} today={today} />;
+  return <TodayView key={today.date} today={today} />;
 }
 
 function TodayView({ today }: { today: Today }) {
