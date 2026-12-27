@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+release/
+electron/dist/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+test-results/
+playwright-report/
+.DS_Store
