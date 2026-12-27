@@ -11,7 +11,7 @@ import { StructureStudy } from "./study";
 
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="-ml-2 inline-flex items-center gap-1 rounded-[9px] py-0.5 pl-1.5 pr-2.5 text-small font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink">
+    <Link href={href} className="-ml-2 inline-flex items-center gap-1 rounded-[9px] py-1 pl-1.5 pr-2.5 text-small font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink">
       <CaretLeft size={14} weight="bold" />{children}
     </Link>
   );

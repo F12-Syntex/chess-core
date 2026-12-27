@@ -132,7 +132,7 @@ function One({ game, index, moment, above, graph, onResult, onNext, onCousins }:
       under={graph(missed ? moment.ply - 1 : moment.ply)}
       panel={
         <Panel
-          above={above} title={title} help={<span aria-live="polite">{help}</span>}
+          above={above} title={title} help={help}
           footer={told ? (
             <>
               <Button variant="primary" onClick={go}>{motif ? "Try three like it" : nextLabel}</Button>

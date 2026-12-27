@@ -61,7 +61,7 @@ export function PlayingPanel({ match, blinks, startFen, title, state, actions }:
   return (
     <Panel
       title={<span className="flex items-baseline justify-between gap-4"><span className="truncate">{title}</span>{blinks > 0 && <span className="tnum shrink-0 text-small font-normal tracking-normal text-ink-3">{plural(blinks, "blink")}</span>}</span>}
-      help={<span aria-live="polite">{status}{state && !match.failed ? ` ${state}` : ""}</span>}
+      help={`${status}${state && !match.failed ? ` ${state}` : ""}`}
       footer={
         match.failed
           ? <Button variant="primary" onClick={match.retry}>Try again</Button>

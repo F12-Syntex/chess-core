@@ -77,7 +77,7 @@ export function Row({ href, onClick, lead, title, detail, trail, chevron = true,
 export function Empty({ title, children, action }: { title: string; children?: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="grid place-items-center rounded-[18px] bg-well px-8 py-14 text-center">
-      <h3 className="text-head">{title}</h3>
+      <h2 className="text-head">{title}</h2>
       {children && <p className="mt-1.5 max-w-[42ch] text-body text-ink-2">{children}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>

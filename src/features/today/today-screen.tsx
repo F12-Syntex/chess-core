@@ -80,7 +80,7 @@ function TodayView({ today }: { today: Today }) {
           {position && (
             <p className="mt-5 border-t border-line pt-4 text-small text-ink-3">
               {position.about}{" "}
-              <Link href={position.href} className="rounded font-medium text-ink-2 underline decoration-line-strong underline-offset-[3px] hover:text-ink">{position.link}</Link>
+              <Link href={position.href} className="-my-1 inline-block rounded py-1 font-medium text-ink-2 underline decoration-line-strong underline-offset-[3px] hover:text-ink">{position.link}</Link>
             </p>
           )}
         </Panel>

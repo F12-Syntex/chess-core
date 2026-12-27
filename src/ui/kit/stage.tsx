@@ -42,8 +42,11 @@ export function Panel({ title, help, above, children, footer }: {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {above && <div className="mb-4 flex min-h-5 shrink-0 items-center justify-between">{above}</div>}
-      <h1 className="shrink-0 text-title">{title}</h1>
-      {help && <p className="mt-1.5 shrink-0 text-body text-ink-2">{help}</p>}
+      {/* The title says how an answer went, so it is read out when it changes. */}
+      <div aria-live="polite" className="shrink-0">
+        <h1 className="text-title">{title}</h1>
+        {help && <p className="mt-1.5 text-body text-ink-2">{help}</p>}
+      </div>
       <div className="scroll-area -mr-3 mt-5 min-h-0 flex-1 pr-1">{children}</div>
       {footer && <div className="mt-4 flex shrink-0 flex-wrap items-center gap-2">{footer}</div>}
     </div>
