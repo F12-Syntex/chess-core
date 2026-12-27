@@ -25,7 +25,8 @@
 - `Panel` (title, help, above, children, footer) is the only thing that goes in a Stage panel.
 - `LensDock` with `LENS_ITEMS`. Pass `note={describeLens(...)}`: the line underneath always names the active lens and says what it found, even when that is nothing. Number keys 1 to 7.
 - `Page`, `PageHeader`, `Section`, `List`, `Row`, `Empty`, `Skeleton` for reading screens.
-- `TransferCurve`, `Pips`, `EvalBar`, `WinGraph`, `Check`.
+- `TransferCurve`, `Pips`, `EvalBar`, `WinGraph` (shaded around 50%, names the move under the pointer), `Shift` (hollow dot before, solid dot now, on one scale), `Check`.
+- Layouts the owner can switch between live in Settings: `todayLook` (focus, plan, overview) and `tacticsLook` (list, pictures).
 - `Segmented`, `Switch`, `Slider`, `Dialog`, `Tooltip`, `Kbd`, `Button`, `ButtonLink`, `IconButton`.
 - `useWindowTitle(title, progress)` names the screen in the title bar.
 

@@ -64,7 +64,7 @@ Choices made by the owner: reference is Things 3 and Apple, design reviewer is a
 - GPL-3.0-or-later, because Stockfish is bundled. Puzzles are CC0. Broadcast games are CC BY-SA 4.0 and need the credit shown in Settings.
 - Mobbin could not be used: its connector needs a paid plan. 21st.dev components are listed in `COMPONENTS_21ST.md`.
 - It is not established that repeating puzzles alone raises a rating. The app should not claim it does.
-- Opponent strength is tuned by self-play, not measured against people. With "Leave me chances" it leaves 1.5 to 1.8 times as many chances between 800 and 1500, and plays 0 to 75 points weaker (1200 games).
+- Opponent strength is tuned by self-play, not measured against people. With "Leave me chances" it leaves 1.7 to 2 times as many chances between 800 and 1500, and scores 45 to 50% against its normal self (1500 games).
 
 ## Working rules
 One logical change per commit: `type(scope): description [vX.Y.Z]`, with the version in `package.json` bumped in the same commit. Interface words are short and plain, in sentence case, with no exclamation marks and no em dashes.
