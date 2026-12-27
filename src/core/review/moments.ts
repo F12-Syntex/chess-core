@@ -1,63 +1,20 @@
 import { Chess } from "chess.js";
 import type { Color, LensId, Moment, MotifId, ReviewedMove, Uci } from "../types";
-import { PIECE_NAME, VALUE, applyUci, fileOf, flip, idxToSq, isAttacked, kingSquare, parseFen, sqToIdx, type Board } from "../vision/board";
-import { captures, kingZone, looseness, lossOn, outposts, sliderLines } from "../vision/facts";
+import { applyUci, flip, idxToSq, isAttacked, kingSquare, parseFen, sqToIdx, type Board } from "../vision/board";
+import { captures, kingZone, looseness, outposts, sliderLines } from "../vision/facts";
+import { prizeOf } from "./explain";
+import { readLine, type LineFacts } from "./line";
 import { THRESHOLDS } from "./maths";
 
-export type Classify = (fen: string, line: Uci[]) => MotifId | null;
+export type Classify = (fen: string, line: Uci[], setup?: { fenBefore: string; uci: Uci }) => MotifId | null;
 
-interface LineFacts {
-  /** Pawn units the side that starts the line ends up winning. */
-  net: number;
-  /** Where the most valuable captured piece stood at the start, or -1. */
-  target: number;
-  promotes: boolean;
-  mates: boolean;
-}
-
-/** Follows an engine line and counts what it wins. */
-export function readLine(fen: string, line: Uci[]): LineFacts {
-  let board = parseFen(fen);
-  const me = board.turn;
-  let origin = board.cells.map((_, i) => i);
-  const facts: LineFacts = { net: 0, target: -1, promotes: false, mates: false };
-  let top = 0;
-  const steps = line.slice(0, 9);
-  steps.forEach((uci, i) => {
-    const from = sqToIdx(uci.slice(0, 2));
-    const to = sqToIdx(uci.slice(2, 4));
-    const p = board.cells[from];
-    if (!p) return;
-    const ep = p.type === "p" && !board.cells[to] && fileOf(from) !== fileOf(to);
-    const victimSq = ep ? to + (p.color === "w" ? 8 : -8) : to;
-    const victim = board.cells[victimSq];
-    const sign = p.color === me ? 1 : -1;
-    if (victim) {
-      facts.net += sign * VALUE[victim.type];
-      if (sign > 0 && VALUE[victim.type] > top) {
-        top = VALUE[victim.type];
-        facts.target = origin[victimSq];
-      }
-    }
-    if (uci[4]) {
-      facts.net += sign * (VALUE[uci[4] as "q"] - 1);
-      if (sign > 0) facts.promotes = true;
-    }
-    board = applyUci(board, uci);
-    const next = origin.slice();
-    next[to] = origin[from];
-    origin = next;
-    // The line may stop in the middle of an exchange, so settle that square before counting.
-    if (i === steps.length - 1 && victim && sign > 0) facts.net -= lossOn(board, to);
-  });
-  try {
-    const chess = new Chess(fen);
-    for (const uci of line) chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
-    facts.mates = chess.isCheckmate() && chess.turn() !== me;
-  } catch {
-    facts.mates = false;
+/** The idea that wins something first. A tactic at the far end of a long line is not why the move was good. */
+function nameIdea(classify: Classify, fen: string, line: Uci[], setup?: { fenBefore: string; uci: Uci }): MotifId | null {
+  for (const n of [1, 3, 5]) {
+    const motif = n <= line.length ? classify(fen, line.slice(0, n), setup) : null;
+    if (motif) return motif;
   }
-  return facts;
+  return null;
 }
 
 /** The lens that would have shown this chance on the board as it stood, checked against what the lens really draws. */
@@ -112,7 +69,8 @@ export function findMoments(moves: ReviewedMove[], userColor: Color, classify: C
     const line = missed ? m.bestLine : m.punish;
     const facts = missed ? had : gave;
     const mate = missed ? hadMate : gaveMate;
-    const motif = line.length ? classify(fen, line) : null;
+    const led = missed ? moves[i - 1] : m;
+    const motif = nameIdea(classify, fen, line, led && { fenBefore: led.fenBefore, uci: led.uci });
     const moment: Moment = {
       ply: m.ply, kind: missed ? "missed" : "allowed", motif, lens: lensFor(fen, line, facts, mate), swing: Math.round(swing * 10) / 10,
       text: say(missed, m, sanOf(fen, line[0]), fen, facts, mate),
@@ -124,16 +82,15 @@ export function findMoments(moves: ReviewedMove[], userColor: Color, classify: C
 
 function say(missed: boolean, m: ReviewedMove, san: string | null, fen: string, facts: LineFacts, mate: boolean): string {
   if (!san) return missed ? "There was a stronger move here." : `${m.san} gave away part of your position.`;
-  const piece = facts.target >= 0 && facts.net > 0 ? parseFen(fen).cells[facts.target] : null;
-  const what = piece ? `the ${PIECE_NAME[piece.type]} on ${idxToSq(facts.target)}` : "";
+  const prize = prizeOf(fen, facts, missed ? "their" : "your");
   if (missed) {
     if (mate) return `You had a forced mate starting with ${san}.`;
-    if (piece) return `You could have won ${what}, starting with ${san}.`;
+    if (prize) return `You could have won ${prize}, starting with ${san}.`;
     if (facts.promotes) return `You could have made a new queen, starting with ${san}.`;
     return `${san} would have kept your advantage, and ${m.san} let it go.`;
   }
   if (mate) return `After ${m.san}, they have a forced mate starting with ${san}.`;
-  if (piece) return `After ${m.san}, they can win your ${what.slice(4)}, starting with ${san}.`;
+  if (prize) return `After ${m.san}, they can win ${prize}, starting with ${san}.`;
   if (facts.promotes) return `After ${m.san}, they can make a new queen, starting with ${san}.`;
   return `After ${m.san}, ${san} gives them the better position.`;
 }

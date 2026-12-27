@@ -12,6 +12,7 @@ import { BackLink } from "../structures/study-screen";
 import { Browse } from "./browse";
 import { DeleteDialog } from "./games-screen";
 import { Moments } from "./moments";
+import { Lesson } from "./lesson";
 import { useReview } from "./use-review";
 import { opponentOf } from "./words";
 
@@ -76,7 +77,7 @@ function Reading({ game, depth, ready }: { game: GameRecord; depth: number; read
 
 /* ------------------------------------------------------------------ ready */
 
-type View = "moments" | "moves";
+type View = "moments" | "moves" | "lesson";
 
 function Ready({ game, startPly, rating }: { game: Reviewed; startPly: number | null; rating: number }) {
   const router = useRouter();
@@ -107,7 +108,7 @@ function Ready({ game, startPly, rating }: { game: Reviewed; startPly: number | 
     <>
       <BackLink href="/games/">Games</BackLink>
       <span className="flex items-center gap-1.5">
-        {moments.length > 0 && <Segmented size="sm" label="View" options={[{ value: "moments", label: "Moments" }, { value: "moves", label: "Moves" }]} value={view} onChange={setView} />}
+        {moments.length > 0 && <Segmented size="sm" label="View" options={[{ value: "moments", label: "Moments" }, { value: "moves", label: "Moves" }]} value={view === "moves" ? "moves" : "moments"} onChange={(v) => setView(v)} />}
         <IconButton label="Delete this game" size={30} onClick={() => setRemoving(true)}><TrashSimple size={16} /></IconButton>
       </span>
     </>
@@ -118,8 +119,10 @@ function Ready({ game, startPly, rating }: { game: Reviewed; startPly: number | 
         <Moments
           game={game} index={index} results={results} above={above} graph={graph} rating={rating}
           onResult={(i, ok) => setResults((r) => { const c = Array.from({ length: moments.length }, (_, k) => r[k] ?? null); c[i] = ok; return c; })}
-          onNext={() => { if (index + 1 < moments.length) setIndex(index + 1); else { setPly(moments[index].ply); setView("moves"); } }}
+          onNext={() => { if (index + 1 < moments.length) setIndex(index + 1); else setView("lesson"); }}
         />
+      ) : view === "lesson" ? (
+        <Lesson game={game} results={results} above={above} graph={graph} onMoment={(i) => { setIndex(i); setView("moments"); }} onMoves={() => { setPly(moments.at(-1)!.ply); setView("moves"); }} />
       ) : (
         <Browse game={game} ply={ply} onPly={setPly} above={above} graph={graph} />
       )}

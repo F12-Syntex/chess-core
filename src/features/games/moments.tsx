@@ -3,8 +3,9 @@ import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { unlockedRung } from "@/core/learn";
 import { MOTIF_BY_ID } from "@/core/motifs/content";
-import type { Color, Moment, ReviewedMove, Scene, Square, Uci } from "@/core/types";
-import { describeLens, getLens } from "@/core/vision";
+import { explainMoment, HABITS } from "@/core/review";
+import type { Color, Moment, ReviewedMove, Scene, Uci } from "@/core/types";
+import { getLens } from "@/core/vision";
 import { getCard, listAttempts, recordAttempt } from "@/platform/db";
 import { getEngine } from "@/platform/engine";
 import { playSound } from "@/platform/sound";
@@ -46,6 +47,7 @@ function One({ game, index, moment, above, graph, onResult, onNext, onCousins }:
   const before = missed ? moves[moment.ply - 2]?.uci ?? null : move.uci;
   const answer = useMemo(() => followLine(fen, line, 6), [fen, line]);
   const lens = getLens(moment.lens);
+  const because = useMemo(() => explainMoment(move, moment.kind), [move, moment.kind]);
   const motif = moment.motif ? MOTIF_BY_ID[moment.motif] : null;
 
   useWindowTitle(`Against ${opponentOf(game)}`);
@@ -101,7 +103,7 @@ function One({ game, index, moment, above, graph, onResult, onNext, onCousins }:
   const playLine = () => { setStep(0); setRunning(true); };
   const go = motif ? onCousins : onNext;
   const last = index + 1 === moments.length;
-  const nextLabel = last ? "See the whole game" : "Next moment";
+  const nextLabel = last ? "What to take from this" : "Next moment";
   useKeys({
     Enter: told && go, h: showHint, f: () => setView(other(view)),
     ArrowRight: told && (() => { setRunning(false); setStep(Math.min(answer.sans.length, step + 1)); }),
@@ -109,12 +111,9 @@ function One({ game, index, moment, above, graph, onResult, onNext, onCousins }:
   });
 
   const scene = useMemo((): Scene | undefined => {
-    if (told ? step > 0 : !hint) return undefined;
-    const base = lens.compute(fen, game.userColor);
-    const first = line[0];
-    if (!told || !first) return base;
-    return { ...base, lines: [...base.lines, { from: first.slice(0, 2) as Square, to: first.slice(2, 4) as Square, tone: mover === game.userColor ? "mine" : "theirs", kind: "arrow" }] };
-  }, [told, step, hint, lens, fen, line, mover, game.userColor]);
+    if (told) return step > 0 ? undefined : because.scene;
+    return hint ? lens.compute(fen, game.userColor) : undefined;
+  }, [told, step, hint, lens, fen, because, game.userColor]);
 
   const shown = phase === "checking" && tried ? after(fen, tried)?.fen ?? fen : told ? answer.fens[step] : fen;
   const lastMove = phase === "checking" ? tried : told && step > 0 ? answer.ucis[step - 1] : before;
@@ -125,7 +124,7 @@ function One({ game, index, moment, above, graph, onResult, onNext, onCousins }:
     : verdict === "exact" ? `${best} is the move` : verdict === "also" ? "That works too" : `The move was ${best}`;
   const help = !told
     ? phase === "checking" ? "Checking your move." : missed ? `Move ${n}. You played ${move.san}. Find something better.` : `Move ${n}. You played ${move.san}. Find their best reply.`
-    : moment.text;
+    : because.prize ? (missed ? `You could have won ${because.prize}.` : `After ${move.san}, they can win ${because.prize}.`) : moment.text;
   return (
     <Stage
       board={<Board fen={shown} orientation={view} scene={scene} lastMove={lastMove} movable={phase === "ask" ? mover : false} onMove={(uci) => attempt(uci)} />}
@@ -136,7 +135,7 @@ function One({ game, index, moment, above, graph, onResult, onNext, onCousins }:
           footer={told ? (
             <>
               <Button variant="primary" onClick={go}>{motif ? "Try three like it" : nextLabel}</Button>
-              {motif && <Button onClick={onNext}>{last ? "Whole game" : "Next moment"}</Button>}
+              {motif && <Button onClick={onNext}>{nextLabel}</Button>}
             </>
           ) : (
             <><Button onClick={showHint} disabled={hint || phase !== "ask"} title="Hint (H)">Hint</Button><Button variant="quiet" onClick={() => tell("shown")} disabled={phase !== "ask"}>Show me</Button></>
@@ -144,11 +143,21 @@ function One({ game, index, moment, above, graph, onResult, onNext, onCousins }:
         >
           {(told || hint) && (
             <motion.div key={told ? "told" : "hint"} {...rise} className="flex flex-col gap-5">
-              <div className="flex gap-3">
-                <span className="mt-px"><LensIcon id={lens.id} size={21} /></span>
-                <p><b className="font-semibold">{lens.name}</b><span className="block text-ink-2">{told ? describeLens(lens.id, fen, game.userColor) : lens.question}</span></p>
-              </div>
-              {told && motif && <p><b className="font-semibold">{motif.name}</b><span className="block text-ink-2">{motif.idea}</span></p>}
+              {!told && (
+                <div className="flex gap-3">
+                  <span className="mt-px"><LensIcon id={lens.id} size={21} /></span>
+                  <p><b className="font-semibold">{lens.name}</b><span className="block text-ink-2">{lens.question}</span></p>
+                </div>
+              )}
+              {told && (
+                <div>
+                  <h2 className="text-head">Why</h2>
+                  <p className="mt-0.5 text-ink-2">{because.why ?? (because.prize ? "It takes a few moves. Play the line to see how." : "Nothing is lost at once. The position simply gets worse for you.")}</p>
+                  <Chances values={because.chances} missed={missed} />
+                </div>
+              )}
+              {told && <div><h2 className="text-head">Next time</h2><p className="mt-0.5 text-ink-2">{HABITS[because.habit]}</p></div>}
+              {told && motif && <div><h2 className="text-head">{motif.name}</h2><p className="mt-0.5 text-ink-2">{motif.idea}</p></div>}
               {told && answer.sans.length > 1 && (
                 <div>
                   <p data-selectable className="tnum text-ink-2">{lineText(fen, answer.sans)}</p>
@@ -160,6 +169,22 @@ function One({ game, index, moment, above, graph, onResult, onNext, onCousins }:
         </Panel>
       }
     />
+  );
+}
+
+/** Winning chances before and after, as two bars on one scale. */
+function Chances({ values: [before, after], missed }: { values: [number, number]; missed: boolean }) {
+  return (
+    <dl className="tnum mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 text-small">
+      {([[missed ? "With the best move" : "Before your move", before], ["After your move", after]] as const).map(([label, v]) => (
+        <div key={label} className="contents">
+          <dt className="text-ink-2">{label}</dt>
+          <dd aria-hidden className="h-[7px] overflow-hidden rounded-full bg-hover"><motion.span className="block h-full rounded-full bg-ink" initial={{ width: 0 }} animate={{ width: `${v}%` }} transition={{ duration: 0.5 }} /></dd>
+          <dd className="text-right font-semibold">{v}%</dd>
+        </div>
+      ))}
+      <p className="col-span-3 text-tiny text-ink-3">Your winning chances</p>
+    </dl>
   );
 }
 
