@@ -1,0 +1,4 @@
+# The same line endings on every machine, whatever git is set to there.
+* text=auto eol=lf
+LICENSE -text
+build/license.txt -text
