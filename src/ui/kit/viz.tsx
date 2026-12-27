@@ -1,0 +1,79 @@
+"use client";
+import { motion } from "motion/react";
+import { cn } from "@/lib/utils";
+import { easeOut } from "../motion";
+
+/**
+ * Transfer curve. Five steps from "looks the same" to "looks nothing like it".
+ * Height is accuracy at that distance. Untested steps stay as dots.
+ */
+export function TransferCurve({ values, current, width = 132, height = 36, labels, className }: {
+  values: (number | null)[]; current?: number; width?: number; height?: number; labels?: boolean; className?: string;
+}) {
+  const pad = 5;
+  const step = (width - pad * 2) / 4;
+  const y = (v: number) => height - pad - v * (height - pad * 2);
+  const pts = values.map((v, i) => (v === null ? null : { x: pad + i * step, y: y(v) }));
+  const known = pts.filter((p) => p !== null);
+  const d = known.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ");
+  const text = values.map((v, i) => `step ${i + 1}: ${v === null ? "not tested" : Math.round(v * 100) + " percent"}`).join(", ");
+  return (
+    <figure className={cn("inline-block", className)} role="img" aria-label={`Accuracy as positions get less familiar. ${text}`}>
+      <svg width={width} height={height} className="block overflow-visible">
+        <line x1={pad} x2={width - pad} y1={height - pad} y2={height - pad} stroke="var(--line)" strokeWidth={1} />
+        {known.length > 1 && <motion.path d={`${d} L${known.at(-1)!.x} ${height - pad} L${known[0].x} ${height - pad} Z`} fill="var(--ink)" initial={{ opacity: 0 }} animate={{ opacity: 0.07 }} />}
+        {known.length > 1 && <motion.path d={d} fill="none" stroke="var(--ink)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, ease: easeOut }} />}
+        {pts.map((p, i) => p
+          ? <circle key={i} cx={p.x} cy={p.y} r={i === current ? 4.5 : 3} fill="var(--ink)" stroke="var(--sheet)" strokeWidth={i === current ? 2 : 1} />
+          : <circle key={i} cx={pad + i * step} cy={height - pad} r={i === current ? 3.5 : 2.25} fill={i === current ? "var(--sheet)" : "var(--ink-4)"} stroke={i === current ? "var(--ink)" : "none"} strokeWidth={1.75} />)}
+      </svg>
+      {labels && <figcaption className="mt-1.5 flex justify-between text-tiny text-ink-3" style={{ width }}><span>Looks the same</span><span>Looks unrelated</span></figcaption>}
+    </figure>
+  );
+}
+
+/** Position in a set: one pip per item. */
+export function Pips({ total, results, current, className }: { total: number; results: (boolean | null)[]; current: number; className?: string }) {
+  return (
+    <div className={cn("flex items-center gap-1.5", className)} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={current} aria-label="Progress in this set">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={cn("h-1.5 rounded-full transition-all duration-300 ease-out-soft", i === current ? "w-5 bg-ink" : "w-1.5", i !== current && (results[i] === true ? "bg-good" : results[i] === false ? "bg-bad" : "bg-ink-4"))} />
+      ))}
+    </div>
+  );
+}
+
+/** White's share of the win, drawn beside the board. */
+export function EvalBar({ win, orientation, className }: { win: number; orientation: "w" | "b"; className?: string }) {
+  return (
+    <div className={cn("relative w-[10px] overflow-hidden rounded-full bg-[#2a2d33] shadow-[0_0_0_1px_var(--line)]", className)} role="img" aria-label={`White's winning chances ${Math.round(win)} percent`}>
+      <div className="absolute inset-x-0 bg-white transition-[height] duration-500 ease-out-soft" style={{ height: `${win}%`, [orientation === "w" ? "bottom" : "top"]: 0 }} />
+    </div>
+  );
+}
+
+/** Win chances across a game, from the user's side. Moments sit on the line and can be opened. */
+export function WinGraph({ values, current, onSelect, moments = [], height = 120, className }: {
+  /** 0..100 after each ply, index 0 is the start. */
+  values: number[]; current: number; onSelect: (ply: number) => void; moments?: { ply: number; label: string }[]; height?: number; className?: string;
+}) {
+  const W = 1000, H = 100, n = Math.max(1, values.length - 1);
+  const X = (i: number) => (i / n) * W, Y = (v: number) => H - v;
+  const line = values.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+  return (
+    <div className={cn("relative", className)} style={{ height }}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible rounded-[12px] bg-well" role="img" aria-label="Your winning chances through the game"
+        onPointerDown={(e) => { const r = e.currentTarget.getBoundingClientRect(); onSelect(Math.round(((e.clientX - r.left) / r.width) * n)); }}>
+        <path d={`${line} L${W} ${H} L0 ${H} Z`} fill="var(--ink)" opacity={0.09} />
+        <line x1={0} x2={W} y1={50} y2={50} stroke="var(--line-strong)" strokeWidth={1} strokeDasharray="4 6" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke="var(--ink)" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <line x1={X(current)} x2={X(current)} y1={0} y2={H} stroke="var(--ink)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+      </svg>
+      {moments.map((m) => (
+        <button key={m.ply} type="button" aria-label={m.label} title={m.label} onClick={() => onSelect(m.ply)}
+          className="absolute size-[15px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-sheet bg-ink transition-transform hover:scale-125"
+          style={{ left: `${(m.ply / n) * 100}%`, top: `${100 - (values[m.ply] ?? 50)}%` }} />
+      ))}
+    </div>
+  );
+}
