@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import type { MotifId, MotifPack, QuietPosition, Structure, StructureId } from "../../src/core/types";
 import type { PackIndex, SightPosition } from "../../src/core/pack";
+import { ladderOf } from "../../src/core/mine/rules";
 import { MOTIFS } from "../../src/core/motifs/content";
 import { OUT, data, readJson, writeJson } from "./env";
 import { previousIndex } from "./previous";
@@ -17,7 +18,7 @@ for (const { id } of MOTIFS) {
     exercises: p.exercises.length,
     rungs: [0, 1, 2, 3, 4].map((r) => p.exercises.filter((e) => e.rung === r).length),
     foils: p.foils.length,
-    cuts: cuts ? cuts[id] : before?.motifs[id as MotifId]?.cuts,
+    cuts: cuts?.[id] ?? before?.motifs[id as MotifId]?.cuts ?? ladderOf(p).cuts,
   };
 }
 const structures = {} as PackIndex["structures"];
@@ -44,7 +45,7 @@ const index: PackIndex = {
       url: "https://database.lichess.org/#broadcasts",
       licence: "CC BY-SA 4.0",
       licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-      usedFor: "Structure games, questions and playouts, sight positions, quiet positions",
+      usedFor: "Structure games, questions and playouts, sight positions, quiet positions, some foils",
       attribution:
         "Games from Lichess broadcasts, licensed under CC BY-SA 4.0. Positions were selected and annotated for Chess Core. The parts of this pack built from them stay under CC BY-SA 4.0.",
     },
