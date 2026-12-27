@@ -86,7 +86,7 @@ describe("leaving chances", () => {
     expect(b).toBeLessThan(0.3);
   });
   it("makes up for the lost strength at low levels only", () => {
-    expect(chanceRating(800)).toBe(970);
+    expect(chanceRating(800)).toBe(1040);
     expect(chanceRating(2000)).toBe(2000);
   });
 });

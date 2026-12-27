@@ -54,7 +54,8 @@ export interface Level {
 /** How much likelier a slip is when it gives the other side something to find, in standard deviations. */
 export const CHANCE_PULL = 1.4;
 /** Those slips cost strength, so the rest is played this much better. Measured with scripts/measure. */
-export const chanceRating = (rating: number): number => rating + Math.max(0, Math.min(170, 170 - (rating - 800) * 0.17));
+export const chanceRating = (rating: number): number =>
+  rating + Math.max(0, Math.min(240, 240 - (rating - 800) * 0.3, (2000 - rating) * 0.2));
 
 /** Hand-set anchors, straight lines in between. */
 const LEVELS: Level[] = [
