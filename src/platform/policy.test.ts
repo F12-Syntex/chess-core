@@ -2,6 +2,7 @@ import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
 import { bookMoves } from "./openings";
 import {
+  chanceRating,
   chooseBookMove,
   chooseMove,
   levelFor,
@@ -9,6 +10,7 @@ import {
   moveFeatures,
   scoreToNumber,
   searchFor,
+  slips,
   type Candidate,
   type MoveFeatures,
 } from "./policy";
@@ -62,6 +64,26 @@ describe("levels", () => {
     for (const r of [600, 1400, 2200, 2600]) {
       expect(searchFor(r).depth).toBeGreaterThanOrEqual(Math.ceil(levelFor(r).sight));
     }
+  });
+});
+
+describe("leaving chances", () => {
+  const quiet = Array.from({ length: 12 }, (_, i) => move(`q${i}`, flat(-i * 10)));
+  it("only marks real mistakes this player could make", () => {
+    const pool = [...quiet, move("slip", flat(-250)), move("queen", flat(-900))];
+    expect(slips(pool, 1000).map((c) => c.uci)).toEqual(["slip"]);
+    expect(slips(pool, 2600)).toEqual([]);
+  });
+  it("makes the marked mistake more often, and still seldom", () => {
+    const plainPool = [...quiet, move("slip", flat(-250))];
+    const marked = plainPool.map((c) => (c.uci === "slip" ? { ...c, chance: true } : c));
+    const [a, b] = [share(plainPool, 1000, "slip", 4000), share(marked, 1000, "slip", 4000)];
+    expect(b).toBeGreaterThan(a * 1.5);
+    expect(b).toBeLessThan(0.3);
+  });
+  it("makes up for the lost strength at low levels only", () => {
+    expect(chanceRating(800)).toBe(970);
+    expect(chanceRating(2000)).toBe(2000);
   });
 });
 

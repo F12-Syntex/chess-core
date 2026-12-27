@@ -3,14 +3,16 @@ import { Check as Tick } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { joinWords } from "@/core/motifs/detect";
+import { MOTIF_PLURAL, toWorkOn } from "@/core/learn";
 import { loadStructures } from "@/core/pack";
 import { STRUCTURE_BY_ID, STRUCTURES } from "@/core/structures/content";
-import type { Color, Structure, StructureId } from "@/core/types";
+import type { Color, MotifId, Structure, StructureId } from "@/core/types";
 import { cn } from "@/lib/utils";
-import { useGames, useSettings } from "@/platform/hooks";
+import { useAttempts, useGames, useSettings } from "@/platform/hooks";
 import { inspectPosition } from "@/platform/uci";
 import { Board } from "@/ui/board";
-import { Button, Dialog, Panel, Segmented, Slider, Stage } from "@/ui/kit";
+import { Button, Dialog, Panel, Segmented, Slider, Stage, Switch } from "@/ui/kit";
 import { rise } from "@/ui/motion";
 import { useWindowTitle } from "@/ui/shell/title-store";
 import { START_FEN } from "./chess";
@@ -26,7 +28,9 @@ import { endingDetail, endingTitle, plural, strengthWords } from "./words";
 type From = "start" | "structure" | "fen";
 type SideChoice = Color | "any";
 /** Chosen last, for as long as the app is open. */
-const last: { rating: number | null; side: SideChoice } = { rating: null, side: "w" };
+const last: { rating: number | null; side: SideChoice; chances: boolean } = { rating: null, side: "w", chances: true };
+/** What to leave chances for before anything has been practised. */
+const FIRST_AIMS: MotifId[] = ["hanging", "fork"];
 
 export function PlayScreen() {
   const params = useSearchParams();
@@ -68,6 +72,9 @@ function Setup({ fen: fenParam, side: sideParam, structure: structureParam, wait
   fen: string | null; side: string | null; structure: string | null; waiting: LiveGame | null; onStart: (g: LiveGame) => void;
 }) {
   const { settings } = useSettings();
+  const attempts = useAttempts();
+  const aims = useMemo(() => { const w = attempts ? toWorkOn(attempts) : []; return w.length ? w : FIRST_AIMS; }, [attempts]);
+  const [chances, setChances] = useState(last.chances);
   const known = structureParam && structureParam in STRUCTURE_BY_ID ? (structureParam as StructureId) : null;
   const [picked, setPicked] = useState<number | null>(last.rating);
   const rating = picked ?? Math.max(600, Math.min(2600, Math.round(settings.rating / 50) * 50));
@@ -102,8 +109,9 @@ function Setup({ fen: fenParam, side: sideParam, structure: structureParam, wait
     if (start.blocked) return;
     last.rating = rating;
     last.side = side;
+    last.chances = chances;
     const mine: Color = side === "any" && from !== "structure" ? (Math.random() < 0.5 ? "w" : "b") : start.side;
-    onStart({ id: newGameId(), startFen: start.fen, side: mine, rating, moves: [], blinks: 0, at: Date.now(), ...(from === "structure" ? { structure } : {}) });
+    onStart({ id: newGameId(), startFen: start.fen, side: mine, rating, ...(chances ? { aims } : {}), moves: [], blinks: 0, at: Date.now(), ...(from === "structure" ? { structure } : {}) });
   };
   useKeys({ Enter: begin });
 
@@ -120,6 +128,13 @@ function Setup({ fen: fenParam, side: sideParam, structure: structureParam, wait
               <div className="flex items-baseline justify-between"><h2 className="text-head">Strength</h2><span className="tnum text-body text-ink-2">{rating}</span></div>
               <Slider className="mt-2" label="Strength" min={600} max={2600} step={50} value={[rating]} valueText={`${rating}. ${strengthWords(rating)}`} onValueChange={([v]) => setPicked(v)} />
               <p className="mt-2 min-h-[19px] text-small text-ink-2">{strengthWords(rating)}</p>
+            </div>
+            <div className="flex items-start justify-between gap-5">
+              <div>
+                <h2 className="text-head">Leave me chances</h2>
+                <p className="mt-1 text-small text-ink-2">Its mistakes more often allow {joinWords(aims.map((m) => MOTIF_PLURAL[m]))}, so you can use what you practise.</p>
+              </div>
+              <Switch label="Leave me chances" checked={chances} onCheckedChange={setChances} />
             </div>
             <div>
               <h2 className="mb-2.5 text-head">Your side</h2>
@@ -161,7 +176,7 @@ function Game({ game, onNew }: { game: LiveGame; onNew: () => void }) {
   const router = useRouter();
   const { settings } = useSettings();
   const games = useGames();
-  const match = useMatch({ startFen: game.startFen, side: game.side, rating: game.rating, lookAgain: settings.lookAgain, initialMoves: game.moves });
+  const match = useMatch({ startFen: game.startFen, side: game.side, rating: game.rating, aims: game.aims, lookAgain: settings.lookAgain, initialMoves: game.moves });
   const { ending } = match;
   const blink = useBlink({ fen: match.fen, side: game.side, enabled: !ending, initialCount: game.blinks });
   const [asking, setAsking] = useState(false);

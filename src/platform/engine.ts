@@ -1,12 +1,15 @@
 import { Chess } from "chess.js";
-import type { Analysis, AnalyseOptions, EngineClient, EngineLine, Uci } from "@/core/types";
+import type { Analysis, AnalyseOptions, EngineClient, EngineLine, MotifId, Uci } from "@/core/types";
+import { classifyMotif } from "@/core/motifs/detect";
 import { positionKey } from "./openings";
 import {
+  chanceRating,
   chooseBookMove,
   chooseMove,
   moveFeatures,
   scoreToNumber,
   searchFor,
+  slips,
   type Candidate,
 } from "./policy";
 import { inspectPosition, parseInfo, toWhiteView } from "./uci";
@@ -103,7 +106,8 @@ export class StockfishEngine implements EngineClient {
     return result.analysis;
   }
 
-  async play(fen: string, rating: number, signal?: AbortSignal): Promise<Uci> {
+  /** `aims`: tactics the other side is practising. Among the mistakes this level makes, those are made more often. */
+  async play(fen: string, rating: number, signal?: AbortSignal, aims: readonly MotifId[] = []): Promise<Uci> {
     if (signal?.aborted) throw abortError();
     const chess = new Chess(fen);
     const position = chess.fen();
@@ -117,7 +121,16 @@ export class StockfishEngine implements EngineClient {
       const { byDepth, analysis } = await this.search({ fen: position, depth, multipv, signal });
       if (signal?.aborted) throw abortError();
       const candidates = this.candidates(position, byDepth, capturedOn);
-      uci = candidates.length ? chooseMove(candidates, rating) : (analysis.lines[0]?.pv[0] ?? null);
+      if (aims.length) {
+        const last = byDepth.at(-1) ?? [];
+        for (const c of slips(candidates, rating)) {
+          const reply = last.find((l) => l?.pv[0] === c.uci)?.pv.slice(1) ?? [];
+          const left = moves.find((m) => m.lan === c.uci)?.after;
+          const motif = left && reply.length ? classifyMotif(left, reply, { fenBefore: position, uci: c.uci }) : null;
+          c.chance = motif !== null && aims.includes(motif);
+        }
+      }
+      uci = candidates.length ? chooseMove(candidates, aims.length ? chanceRating(rating) : rating) : (analysis.lines[0]?.pv[0] ?? null);
       uci ??= moves[0].lan;
     }
 

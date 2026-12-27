@@ -24,7 +24,7 @@ export function PatternsScreen() {
         lead="Fourteen ideas. Learn each one from two positions, then follow it into positions that look less and less alike. A mixed set never says what to look for."
         action={<ButtonLink href="/patterns/mixed/" variant="primary">Start a mixed set</ButtonLink>}
       />
-      {!ready ? null : settings.tacticsLook === "pictures" ? <Pictures skills={skills} /> : <>
+      {!ready ? null : settings.tacticsLook === "pictures" ? <Pictures skills={skills} attempts={attempts} /> : <>
       {/* The axis only means something once a line is drawn. */}
       {skills && [...skills.values()].some((s) => s.accuracy.some((a) => a !== null)) && (
         <div className="mb-1 flex justify-end pr-[30px]">

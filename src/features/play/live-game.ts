@@ -1,4 +1,4 @@
-import type { Color, StructureId, Uci } from "@/core/types";
+import type { Color, MotifId, StructureId, Uci } from "@/core/types";
 import { replay } from "./chess";
 
 /** A game in progress. Kept so that leaving the screen, or the app, never loses it. */
@@ -8,6 +8,8 @@ export interface LiveGame {
   side: Color;
   rating: number;
   structure?: StructureId;
+  /** Tactics the opponent leaves chances for. */
+  aims?: MotifId[];
   moves: Uci[];
   blinks: number;
   at: number;

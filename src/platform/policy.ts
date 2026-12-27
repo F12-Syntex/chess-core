@@ -20,6 +20,8 @@ export interface Candidate {
   /** Centipawns for the side to move after searching to depth i + 1. Mates are near MATE_SCORE. */
   byDepth: (number | undefined)[];
   features: MoveFeatures;
+  /** Allows a tactic the other side is practising. */
+  chance?: boolean;
 }
 
 export interface MoveFeatures {
@@ -49,6 +51,11 @@ export interface Level {
   instinct: number;
 }
 
+/** How much likelier a slip is when it gives the other side something to find, in standard deviations. */
+export const CHANCE_PULL = 1.4;
+/** Those slips cost strength, so the rest is played this much better. Measured with scripts/measure. */
+export const chanceRating = (rating: number): number => rating + Math.max(0, Math.min(170, 170 - (rating - 800) * 0.17));
+
 /** Hand-set anchors, straight lines in between. */
 const LEVELS: Level[] = [
   { rating: 600, sight: 1.6, noise: 185, blind: 0.42, guard: 480, missMate: 0.3, instinct: 65 },
@@ -75,6 +82,13 @@ export function levelFor(rating: number): Level {
     missMate: mix("missMate"),
     instinct: mix("instinct"),
   };
+}
+
+/** What a move costs by the first look at the reply, and whether this player could make it. */
+export function slips(candidates: Candidate[], rating: number): Candidate[] {
+  const cost = Math.max(...candidates.map((c) => at(c, 2)));
+  const { guard } = levelFor(rating);
+  return candidates.filter((c) => { const d = cost - at(c, c.byDepth.length); return d >= 120 && cost - at(c, 2) <= guard; });
 }
 
 /** Search needed to feed this level. */
@@ -179,6 +193,7 @@ export function chooseMove(
     if (f.castle) pull += 1;
     if (f.awkward) pull -= 1.2;
     let value = at(c, sight) + gaussian(rng) * sigma + pull * level.instinct;
+    if (c.chance) value += CHANCE_PULL * level.noise;
     if (f.repeats && bestSeen > 80) value -= 60 + level.noise;
     return value;
   }).uci;

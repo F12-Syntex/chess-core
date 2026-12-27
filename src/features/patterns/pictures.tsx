@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MOTIFS as ORDER } from "@/core/learn";
+import { MOTIFS as ORDER, toWorkOn } from "@/core/learn";
 import { MOTIF_BY_ID } from "@/core/motifs/content";
 import { motifFen, motifScene } from "@/core/motifs/detect";
 import { loadMotifPack } from "@/core/pack";
-import type { Color, MotifId, MotifSkill, Scene } from "@/core/types";
+import type { Attempt, Color, MotifId, MotifSkill, Scene } from "@/core/types";
 import { Board } from "@/ui/board";
 import { Section } from "@/ui/kit";
 import { standing } from "./lib/motif-words";
@@ -13,7 +13,7 @@ import { standing } from "./lib/motif-words";
 interface Picture { fen: string; side: Color; scene: Scene }
 
 /** Every tactic as a solved board, because the shape is what has to be remembered. */
-export function Pictures({ skills }: { skills: Map<MotifId, MotifSkill> | undefined }) {
+export function Pictures({ skills, attempts }: { skills: Map<MotifId, MotifSkill> | undefined; attempts: Attempt[] | undefined }) {
   const [boards, setBoards] = useState<Partial<Record<MotifId, Picture>>>({});
   useEffect(() => {
     let live = true;
@@ -23,9 +23,7 @@ export function Pictures({ skills }: { skills: Map<MotifId, MotifSkill> | undefi
       }, () => {});
     return () => { live = false; };
   }, []);
-  // Met, and not found on your own yet. Weakest first, and never so many that it stops being advice.
-  const work = ORDER.filter((m) => { const s = skills?.get(m); return s && s.accuracy.some((a) => a !== null) && (s.unprompted ?? 0) < 0.75; })
-    .sort((a, b) => (skills!.get(a)!.unprompted ?? 1) - (skills!.get(b)!.unprompted ?? 1)).slice(0, 4);
+  const work = attempts ? toWorkOn(attempts) : [];
   const rest = ORDER.filter((m) => !work.includes(m));
   const grid = (list: MotifId[]) => (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-6 gap-y-8">

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { classifyMotif } from "@/core/motifs/detect";
 import { buildReview, findMoments, lensFor, THRESHOLDS } from "@/core/review";
-import type { Analysis, Color, LensId, Uci } from "@/core/types";
+import type { Analysis, Color, LensId, MotifId, Uci } from "@/core/types";
 import { getEngine } from "@/platform/engine";
 import { playSound } from "@/platform/sound";
 import { after, replay, turnOf, winFor, type Ending } from "./chess";
@@ -16,6 +16,8 @@ export interface MatchConfig {
   startFen: string;
   side: Color;
   rating: number;
+  /** Tactics the opponent leaves chances for. Keep the same array between renders. */
+  aims?: readonly MotifId[];
   /** Pause before a move that throws the game away. */
   lookAgain: boolean;
   /** Keep the user's winning chances at every turn, even when `lookAgain` is off. */
@@ -52,7 +54,7 @@ export interface Match {
 }
 
 export function useMatch(cfg: MatchConfig): Match {
-  const { startFen, side, rating } = cfg;
+  const { startFen, side, rating, aims } = cfg;
   const watch = cfg.lookAgain || !!cfg.evaluate;
   const [moves, setMoves] = useState<Uci[]>(cfg.initialMoves ?? []);
   const [held, setHeld] = useState<{ uci: Uci; lens: LensId | null } | null>(null);
@@ -88,7 +90,7 @@ export function useMatch(cfg: MatchConfig): Match {
     const begun = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     setFailed(false);
-    getEngine().play(fen, rating, stop.signal).then(
+    getEngine().play(fen, rating, stop.signal, aims).then(
       (uci) => {
         if (stop.signal.aborted) return;
         timer = setTimeout(() => land(fen, uci), Math.max(0, MIN_THINK - (performance.now() - begun)));
@@ -96,7 +98,7 @@ export function useMatch(cfg: MatchConfig): Match {
       () => { if (!stop.signal.aborted) setFailed(true); },
     );
     return () => { stop.abort(); clearTimeout(timer); };
-  }, [fen, rating, ending, userTurn, land, attempt]);
+  }, [fen, rating, aims, ending, userTurn, land, attempt]);
 
   // While the user thinks, find out what the position is worth, so their move can be judged at once.
   const ply = moves.length;

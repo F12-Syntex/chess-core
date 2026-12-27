@@ -326,7 +326,7 @@ export interface EngineClient {
   /** Queued. An aborted request resolves with the best analysis so far, or rejects with AbortError if none. */
   analyse(fen: string, opts: AnalyseOptions): Promise<Analysis>;
   /** Human-like move at roughly this rating (600..2600). */
-  play(fen: string, rating: number, signal?: AbortSignal): Promise<Uci>;
+  play(fen: string, rating: number, signal?: AbortSignal, aims?: readonly MotifId[]): Promise<Uci>;
   dispose(): void;
 }
 
