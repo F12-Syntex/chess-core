@@ -108,8 +108,8 @@ function Loaded({ settings, attempts, games, sessions }: { settings: Settings; a
         <Section title="Board vision" className="mb-14">
           <p className="-mt-2 mb-4 max-w-[60ch] text-ink-2">
             {sight.comparableFrom === null
-              ? "How much you found in each drill, and how long it took. The hollow dot is your first week, the solid one the last seven days."
-              : `How much you found in each drill, and how long it took. From ${date(sight.comparableFrom)} this compares your first week with your latest.`}
+              ? "How much you found in each drill, and how long the ones you solved took. The hollow dot is your first week, the solid one the last seven days."
+              : `How much you found in each drill, and how long the ones you solved took. From ${date(sight.comparableFrom)} this compares your first week with your latest.`}
           </p>
           <table className="tnum w-full border-collapse text-left">
             <thead>

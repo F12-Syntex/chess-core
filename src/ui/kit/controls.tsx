@@ -18,7 +18,7 @@ export function Slider({ label, className, valueText, ...props }: React.Componen
       <RSlider.Track className="relative h-[5px] grow rounded-full bg-press">
         <RSlider.Range className="absolute h-full rounded-full bg-ink" />
       </RSlider.Track>
-      <RSlider.Thumb aria-label={label} aria-valuetext={valueText} className="relative block size-[22px] rounded-full after:absolute after:-inset-2 bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_2px_6px_rgb(0_0_0/0.2)] transition-transform duration-150 active:scale-95" />
+      <RSlider.Thumb aria-label={label} aria-valuetext={valueText} className="relative block size-6 rounded-full after:absolute after:-inset-2 bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_2px_6px_rgb(0_0_0/0.2)] transition-transform duration-150 active:scale-95" />
     </RSlider.Root>
   );
 }
