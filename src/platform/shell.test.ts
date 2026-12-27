@@ -23,6 +23,14 @@ describe("app protocol", () => {
     expect(assetCandidates(ROOT, "/a%20b.png")).toEqual([under("a b.png")]);
   });
 
+  it("finds prefetch files that a Windows build puts in folders", () => {
+    expect(assetCandidates(ROOT, "/patterns/motif/__next.patterns.motif.__PAGE__.txt")).toEqual([
+      under("patterns", "motif", "__next.patterns.motif.__PAGE__.txt"),
+      under("patterns", "motif", "__next.patterns", "motif", "__PAGE__.txt"),
+    ]);
+    expect(assetCandidates(ROOT, "/see/__next._tree.txt")).toEqual([under("see", "__next._tree.txt")]);
+  });
+
   it.each(["/../secret.txt", "/%2e%2e/secret.txt", "/a/..%2f..%2f..%2fetc/passwd", "/..%5c..%5cx", "/%00", "/%zz", "/../out-other/x.js"])(
     "refuses %s",
     (p) => expect(assetCandidates(ROOT, p)).toEqual([]),

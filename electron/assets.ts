@@ -48,6 +48,12 @@ export function assetCandidates(root: string, pathname: string): string[] {
   const file = path.resolve(base, `.${decoded.startsWith("/") ? "" : "/"}${decoded}`);
   if (file !== base && !file.startsWith(base + path.sep)) return [];
   if (decoded === "" || decoded.endsWith("/")) return [path.join(file, "index.html")];
+  // Next asks for `__next.see.drill.__PAGE__.txt`, but a build on Windows writes `__next.see/drill/__PAGE__.txt`.
+  const prefetch = /^(__next\.[^.]+)\.(.+)\.txt$/.exec(path.basename(file));
+  if (prefetch) {
+    const nested = path.join(path.dirname(file), prefetch[1], ...prefetch[2].split("."));
+    return [file, `${nested}.txt`];
+  }
   if (path.extname(file)) return [file];
   return [path.join(file, "index.html"), `${file}.html`, file];
 }
