@@ -11,6 +11,7 @@ import { playSound } from "@/platform/sound";
 import { Board } from "@/ui/board";
 import { Button, Dialog, List, Page, PageHeader, Row, Section, Segmented, Slider, Switch } from "@/ui/kit";
 import { useWindowTitle } from "@/ui/shell/title-store";
+import { UpdatesRow } from "./updates-row";
 
 const PREVIEW = "r1bq1rk1/ppp2ppp/2n2n2/3p4/1b1P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 8";
 
@@ -176,6 +177,7 @@ function About() {
         Chess Core{version && ` ${version}`} is free software under the GNU General Public Licence, version 3 or later. It works without a connection.
       </p>
       <List>
+        <UpdatesRow />
         {CODE.map((c) => <Row key={c.name} title={c.name} detail={c.text} trail={<External last url={c.url}>Website</External>} />)}
         {sources?.map((s) => (
           <Row key={s.name + s.url} title={s.name} detail={`${s.usedFor.replace(/\.$/, "")}. ${s.attribution}`}
