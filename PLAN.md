@@ -2,6 +2,8 @@
 
 Lead: main session. Contracts: `src/core/types.ts`. Spec: `docs/superpowers/specs/2026-12-27-chess-core-design.md`.
 
+Status is kept in `docs/HANDOVER.md`.
+
 | ID | Task | Tier | Files owned | Acceptance | Depends | Status |
 |---|---|---|---|---|---|---|
 | T1 | Vision core: board model, lenses, sight drills, review maths, learning model | implementer | `src/core/vision/**`, `src/core/sight/**`, `src/core/review/**`, `src/core/learn/**` | `npx vitest run src/core/{vision,sight,review,learn}` and typecheck | types | open |

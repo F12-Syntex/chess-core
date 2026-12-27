@@ -18,7 +18,7 @@ Node 22, npm. Versions in package.json are current as of 2026-12.
 ## Rules
 - Contracts live in `src/core/types.ts`. Do not change them without saying so in the report.
 - Square index 0 = a8 ... 63 = h1.
-- Never fetch from the network at runtime.
+- The renderer never uses the network. Only the main process does, for the game download and update check in `docs/AUTOMATION.md`.
 - Colour on the board always means something. The interface itself is monochrome.
 - Copy: plain, short, sentence case, no exclamation marks, no em dashes.
 
