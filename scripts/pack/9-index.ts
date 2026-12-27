@@ -1,10 +1,14 @@
 /** Step 9. Counts, sources and licences. */
+import fs from "node:fs";
 import type { MotifId, MotifPack, QuietPosition, Structure, StructureId } from "../../src/core/types";
 import type { PackIndex, SightPosition } from "../../src/core/pack";
 import { MOTIFS } from "../../src/core/motifs/content";
 import { OUT, data, readJson, writeJson } from "./env";
+import { previousIndex } from "./previous";
 
-const cuts = readJson<Record<string, number[]>>(data("cuts.json"));
+// Without a full build there are no new cuts, so the ones in use stay.
+const before = previousIndex();
+const cuts = fs.existsSync(data("cuts.json")) ? readJson<Record<string, number[]>>(data("cuts.json")) : null;
 const motifs = {} as PackIndex["motifs"];
 for (const { id } of MOTIFS) {
   const p = readJson<MotifPack>(`${OUT}/motif-${id}.json`);
@@ -13,7 +17,7 @@ for (const { id } of MOTIFS) {
     exercises: p.exercises.length,
     rungs: [0, 1, 2, 3, 4].map((r) => p.exercises.filter((e) => e.rung === r).length),
     foils: p.foils.length,
-    cuts: cuts[id],
+    cuts: cuts ? cuts[id] : before?.motifs[id as MotifId]?.cuts,
   };
 }
 const structures = {} as PackIndex["structures"];
