@@ -84,11 +84,12 @@ export function levelFor(rating: number): Level {
   };
 }
 
-/** What a move costs by the first look at the reply, and whether this player could make it. */
+/** Moves that really cost something, by the deepest look, and that this player could still make after a first look. */
 export function slips(candidates: Candidate[], rating: number): Candidate[] {
-  const cost = Math.max(...candidates.map((c) => at(c, 2)));
+  const best = (depth: number) => Math.max(...candidates.map((c) => at(c, depth)));
+  const [glance, truth] = [best(2), best(Infinity)];
   const { guard } = levelFor(rating);
-  return candidates.filter((c) => { const d = cost - at(c, c.byDepth.length); return d >= 120 && cost - at(c, 2) <= guard; });
+  return candidates.filter((c) => truth - at(c, Infinity) >= 120 && glance - at(c, 2) <= guard);
 }
 
 /** Search needed to feed this level. */

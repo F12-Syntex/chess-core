@@ -74,6 +74,10 @@ describe("leaving chances", () => {
     expect(slips(pool, 1000).map((c) => c.uci)).toEqual(["slip"]);
     expect(slips(pool, 2600)).toEqual([]);
   });
+  it("does not call every move a mistake when the whole position is worse than it looked", () => {
+    const sinking = [0, -10, -20].map((first, i) => move(`m${i}`, [first, first, -300 + first, -300 + first]));
+    expect(slips(sinking, 1000)).toEqual([]);
+  });
   it("makes the marked mistake more often, and still seldom", () => {
     const plainPool = [...quiet, move("slip", flat(-250))];
     const marked = plainPool.map((c) => (c.uci === "slip" ? { ...c, chance: true } : c));
