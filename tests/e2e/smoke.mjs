@@ -12,7 +12,8 @@ import { fileURLToPath } from "node:url";
 import { _electron } from "@playwright/test";
 
 const require = createRequire(import.meta.url);
-const root = fileURLToPath(new URL("../..", import.meta.url));
+// No trailing slash: on Windows a closing backslash escapes the quote after it and swallows the next argument.
+const root = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 const profile = await mkdtemp(path.join(os.tmpdir(), "chess-core-smoke-"));
@@ -52,11 +53,13 @@ try {
       };
       return {
         wasm: await get("/engine/stockfish-19-lite.wasm"),
+        prefetch: await get("/see/drill/__next.see.drill.__PAGE__.txt"),
         missing: await get("/nope.json"),
         outside: await get("/..%2fpackage.json"),
       };
     });
     assert.deepEqual(r.wasm, [200, "application/wasm"]);
+    assert.equal(r.prefetch[0], 200);
     assert.equal(r.missing[0], 404);
     assert.equal(r.outside[0], 404);
   });
@@ -109,6 +112,8 @@ try {
   });
 
   await check("theme reaches the window", async () => {
+    // The app applies its saved theme once its settings are read. Switching before that is a race.
+    await page.waitForFunction(() => localStorage.getItem("theme") !== null);
     const dark = () => page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
     await page.evaluate(() => window.desktop.setTheme("dark"));
     await page.waitForFunction(() => matchMedia("(prefers-color-scheme: dark)").matches);
