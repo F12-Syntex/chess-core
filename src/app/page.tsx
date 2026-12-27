@@ -1,1 +1,5 @@
-export default function P(){return <main>ok</main>}
+import { TodayScreen } from "@/features/today/today-screen";
+
+export default function Page() {
+  return <TodayScreen />;
+}
