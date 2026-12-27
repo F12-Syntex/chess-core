@@ -19,7 +19,8 @@ export const Piece = memo(function Piece({
         d={CUT_PIECES[type]}
         fill={color === "w" ? PAPER : INK}
         stroke={color === "w" ? INK : PAPER}
-        strokeWidth={color === "w" ? 4.4 : 3.2}
+        strokeWidth={color === "w" ? 4.8 : 3}
+        fillRule="evenodd"
         strokeLinejoin="round"
         style={{ paintOrder: "stroke" }}
       />

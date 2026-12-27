@@ -21,15 +21,21 @@
 
 ## Building blocks (`src/ui`)
 - `Board` draws a FEN, a `Scene`, moves or taps. `mini` for lists. `taps` shows answers. It owns drag, click, keyboard, promotion.
-- `Stage` places board, dock and panel. Every board screen uses it so the board never jumps between screens.
-- `LensDock` with `LensIcon`. Number keys 1 to 7.
+- `Stage` places board, dock, panel and an optional evaluation bar (`side`). Every board screen uses it so the board never jumps between screens. Use the component; do not lay out a board by hand.
+- `Panel` (title, help, above, children, footer) is the only thing that goes in a Stage panel.
+- `LensDock` with `LENS_ITEMS`. Pass `note={describeLens(...)}`: the line underneath always names the active lens and says what it found, even when that is nothing. Number keys 1 to 7.
 - `Page`, `PageHeader`, `Section`, `List`, `Row`, `Empty`, `Skeleton` for reading screens.
 - `TransferCurve`, `Pips`, `EvalBar`, `WinGraph`, `Check`.
 - `Segmented`, `Switch`, `Slider`, `Dialog`, `Tooltip`, `Kbd`, `Button`, `ButtonLink`, `IconButton`.
 - `useWindowTitle(title, progress)` names the screen in the title bar.
 
 ## Panel pattern (right of the board)
-Top to bottom, left aligned: what to do (`text-title`), one line of help (`text-body text-ink-2`), `Pips`, then the answer or explanation, then buttons at the foot. The panel holds one thing at a time and cross-fades with `rise`.
+The panel is exactly as tall as the board. Pips or a back link sit above the title, the title says what to do, one line of help follows, one answer or explanation goes in the middle, buttons sit at the foot on the board's bottom edge. One thing at a time, cross-faded with `rise`.
+
+`Pips`: solid is right, hollow is wrong, wide is now. Ink only.
+
+## Board
+Order from back to front: squares, control field, marks, lines, pieces, taps. Pieces always win. Lines carry weight by width, not opacity. A number on a square shows only while that square is pointed at. Pieces are solid silhouettes with one edge; only the knight has the cut from the logo.
 
 ## Signature
 `FieldLayer`: control as a landscape. A WebGL shader interpolates 64 values with a cubic B-spline and draws contour lines. It flows out from the square where a move lands.

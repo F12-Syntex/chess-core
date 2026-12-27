@@ -6,14 +6,18 @@ import { usePathname } from "next/navigation";
 import { LensIcon } from "../kit/lens-icons";
 import { spring } from "../motion";
 import { cn } from "@/lib/utils";
-import { Mark } from "./mark";
+import { CUT_PIECES } from "../board/pieces-cut";
+
+const PawnIcon = () => (
+  <svg viewBox="14 18 72 80" width={19} height={19} fill="none" stroke="currentColor" strokeWidth={6.4} strokeLinejoin="round" aria-hidden><path d={CUT_PIECES.p} /></svg>
+);
 
 export const NAV = [
   { href: "/", label: "Today", icon: <SunHorizon size={19} />, group: 0 },
   { href: "/see/", label: "See", icon: <Eye size={19} />, group: 1 },
   { href: "/patterns/", label: "Patterns", icon: <Shapes size={19} />, group: 1 },
   { href: "/structures/", label: "Structures", icon: <LensIcon id="skeleton" size={19} />, group: 1 },
-  { href: "/play/", label: "Play", icon: <Mark size={18} />, group: 2 },
+  { href: "/play/", label: "Play", icon: <PawnIcon />, group: 2 },
   { href: "/games/", label: "Games", icon: <Notebook size={19} />, group: 2 },
   { href: "/progress/", label: "Progress", icon: <ChartLineUp size={19} />, group: 2 },
   { href: "/settings/", label: "Settings", icon: <GearSix size={19} />, group: 3 },

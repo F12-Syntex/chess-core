@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { getDesktop, TRAFFIC_LIGHT_INSET, type WindowControls } from "@/platform/desktop";
 import { cn } from "@/lib/utils";
 import { springSoft } from "../motion";
-import { IconButton, Kbd } from "../kit";
+import { IconButton } from "../kit";
 import { Mark } from "./mark";
 import { useTitleStore } from "./title-store";
 
@@ -22,15 +22,14 @@ export function TitleBar({ onToggleSidebar, onSearch, collapsed }: { onToggleSid
   const inset = controls === "native-inset" && !win.fullscreen ? TRAFFIC_LIGHT_INSET : 0;
   return (
     <header className={cn("drag relative z-30 flex h-11 shrink-0 items-center transition-opacity duration-200", !win.focused && controls !== "none" && "opacity-65")} onDoubleClick={() => controls === "custom" && getDesktop().toggleMaximise()}>
-      <div className="flex h-full shrink-0 items-center gap-2 pl-[18px]" style={{ width: collapsed && !inset ? 104 : "var(--sidebar-w)", minWidth: 104 + inset, paddingLeft: inset || undefined }}>
+      <div className="flex h-full shrink-0 items-center gap-2" style={{ width: collapsed && !inset ? 104 : "var(--sidebar-w)", minWidth: 104 + inset, paddingLeft: inset || 22.5 }}>
         <Mark size={21} />
-        {!collapsed && <span className="text-[14px] font-semibold tracking-[-0.01em]">Chess Core</span>}
         <IconButton label="Toggle sidebar (Ctrl B)" size={30} className={collapsed ? "ml-1" : "ml-auto mr-2"} onClick={onToggleSidebar} onDoubleClick={(e) => e.stopPropagation()}>
           <SidebarSimple size={17} />
         </IconButton>
       </div>
 
-      <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-center gap-3">
+      <div className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-3 transition-[left] duration-300 ease-out-soft" style={{ left: "calc((100% + var(--sidebar-w)) / 2)" }}>
         <span className="text-small font-medium text-ink-2">{title}</span>
         {progress !== null && (
           <span className="block h-[5px] w-24 overflow-hidden rounded-full bg-press" role="progressbar" aria-label="Session progress" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -40,9 +39,7 @@ export function TitleBar({ onToggleSidebar, onSearch, collapsed }: { onToggleSid
       </div>
 
       <div className="ml-auto flex h-full items-center">
-        <button type="button" onClick={onSearch} onDoubleClick={(e) => e.stopPropagation()} className="no-drag mr-2 flex h-[30px] items-center gap-2 rounded-[9px] pl-2.5 pr-1.5 text-small font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink">
-          <MagnifyingGlass size={15} weight="bold" />Find<Kbd>Ctrl K</Kbd>
-        </button>
+        <IconButton label="Find (Ctrl K)" size={30} className="mr-2" onClick={onSearch} onDoubleClick={(e) => e.stopPropagation()}><MagnifyingGlass size={17} /></IconButton>
         {controls === "native-overlay" && <div aria-hidden style={{ width: "calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)))" }} />}
         {controls === "custom" && <WindowButtons maximised={win.maximised} />}
       </div>

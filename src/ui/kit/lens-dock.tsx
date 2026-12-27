@@ -1,48 +1,67 @@
 "use client";
-/** Sliding label rail from https://21st.dev/@ruixen.ui/components/toolbar-dock, rebuilt for lenses. */
-import { motion } from "motion/react";
-import { useRef, useState } from "react";
-import { cn } from "@/lib/utils";
+/** Sliding selection from https://21st.dev/@ruixen.ui/components/toolbar-dock, rebuilt for lenses. */
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { cn, isTyping } from "@/lib/utils";
 import { spring } from "../motion";
 
 export interface DockItem { id: string; name: string; hint: string; key: string; icon: React.ReactNode }
 
-export function LensDock({ items, value, onChange, className, label = "Lenses" }: {
-  items: DockItem[]; value: string | null; onChange: (id: string | null) => void; className?: string; label?: string;
+/**
+ * Icons never move. The line underneath names the lens and says what it found, or, while you point at
+ * another lens, what that one is for.
+ */
+export function LensDock({ items, value, onChange, note, className, label = "Lenses", keys = true }: {
+  items: DockItem[]; value: string | null; onChange: (id: string | null) => void;
+  /** What the active lens found, one sentence. Shown even when there is nothing to draw. */
+  note?: string;
+  className?: string; label?: string;
+  /** Listen for each item's key. */
+  keys?: boolean;
 }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const last = useRef(0);
-  if (hover !== null) last.current = hover;
-  const shown = items[last.current];
+  const [hover, setHover] = useState<string | null>(null);
+  const active = items.find((i) => i.id === value);
+  const pointed = items.find((i) => i.id === hover && i.id !== value);
+  const shown = pointed ?? active;
+  const text = pointed ? pointed.hint : note ?? active?.hint;
+
+  useEffect(() => {
+    if (!keys) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      const it = items.find((i) => i.key === e.key);
+      if (it) { e.preventDefault(); onChange(value === it.id ? null : it.id); }
+    };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [items, keys, onChange, value]);
+
   return (
     <div className={cn("relative inline-flex", className)} onPointerLeave={() => setHover(null)}>
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2.5 w-0"
-        initial={false}
-        animate={{ x: 6 + last.current * 42 + 20, opacity: hover === null ? 0 : 1, y: hover === null ? 4 : 0 }}
-        transition={spring}
-      >
-        <span className="absolute bottom-0 flex w-max -translate-x-1/2 items-center gap-2.5 rounded-[11px] bg-ink py-1.5 pl-3 pr-2 text-small font-medium text-on-ink shadow-pop">
-          <span><b className="font-semibold">{shown?.name}</b><span className="opacity-70"> {shown?.hint}</span></span>
-          <span className="grid size-5 place-items-center rounded-[6px] bg-on-ink/15 text-[11px] font-semibold">{shown?.key}</span>
-        </span>
-      </motion.div>
-      <div role="toolbar" aria-label={label} className="glass flex gap-0.5 rounded-[16px] p-1.5">
-        {items.map((it, i) => {
+      <div role="toolbar" aria-label={label} className="flex gap-0.5 rounded-[15px] bg-raised p-[5px] shadow-card">
+        {items.map((it) => {
           const on = value === it.id;
           return (
             <button
-              key={it.id} type="button" aria-label={`${it.name}: ${it.hint}`} aria-pressed={on}
-              onPointerEnter={() => setHover(i)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHover(i)} onBlur={() => setHover(null)}
-              onClick={() => onChange(on ? null : it.id)}
-              className={cn("relative grid size-10 place-items-center rounded-[11px] transition-colors duration-150", on ? "text-on-ink" : "text-ink-2 hover:text-ink")}
+              key={it.id} type="button" aria-label={`${it.name}. ${it.hint}`} aria-pressed={on}
+              onPointerEnter={() => setHover(it.id)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHover(it.id)} onBlur={() => setHover(null)}
+              onClick={() => { setHover(null); onChange(on ? null : it.id); }}
+              className={cn("relative grid h-[38px] w-[44px] place-items-center rounded-[10px] transition-colors duration-150", on ? "text-on-ink" : "text-ink-2 hover:text-ink")}
             >
-              {on && <motion.span layoutId={`lens-${label}`} transition={spring} className="absolute inset-0 rounded-[11px] bg-ink" />}
+              {on && <motion.span layoutId={`lens-${label}`} transition={spring} className="absolute inset-0 rounded-[10px] bg-ink" />}
               <span className="relative">{it.icon}</span>
             </button>
           );
         })}
+      </div>
+      <div className="pointer-events-none absolute left-1/2 top-full mt-2 flex w-[var(--board,480px)] -translate-x-1/2 justify-center" aria-live="polite">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {shown && (
+            <motion.p key={shown.id + text} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="text-balance text-center text-small text-ink-2">
+              <b className="mr-2 font-semibold text-ink">{shown.name}</b>{text}
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

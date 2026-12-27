@@ -32,12 +32,12 @@ export function TransferCurve({ values, current, width = 132, height = 36, label
   );
 }
 
-/** Position in a set: one pip per item. */
+/** Position in a set. Solid: right. Hollow: missed. Pale: still to come. */
 export function Pips({ total, results, current, className }: { total: number; results: (boolean | null)[]; current: number; className?: string }) {
   return (
     <div className={cn("flex items-center gap-1.5", className)} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={current} aria-label="Progress in this set">
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cn("h-1.5 rounded-full transition-all duration-300 ease-out-soft", i === current ? "w-5 bg-ink" : "w-1.5", i !== current && (results[i] === true ? "bg-good" : results[i] === false ? "bg-bad" : "bg-ink-4"))} />
+        <span key={i} className={cn("h-[7px] rounded-full transition-all duration-300 ease-out-soft", i === current ? "w-5 bg-ink" : "w-[7px]", i !== current && (results[i] === true ? "bg-ink" : results[i] === false ? "shadow-[inset_0_0_0_1.5px_var(--ink)]" : "bg-ink-4"))} />
       ))}
     </div>
   );
@@ -46,7 +46,7 @@ export function Pips({ total, results, current, className }: { total: number; re
 /** White's share of the win, drawn beside the board. */
 export function EvalBar({ win, orientation, className }: { win: number; orientation: "w" | "b"; className?: string }) {
   return (
-    <div className={cn("relative w-[10px] overflow-hidden rounded-full bg-[#2a2d33] shadow-[0_0_0_1px_var(--line)]", className)} role="img" aria-label={`White's winning chances ${Math.round(win)} percent`}>
+    <div className={cn("relative w-[8px] overflow-hidden rounded-full bg-[#2a2d33] shadow-[0_0_0_1px_var(--line)]", className)} role="img" aria-label={`White's winning chances ${Math.round(win)} percent`}>
       <div className="absolute inset-x-0 bg-white transition-[height] duration-500 ease-out-soft" style={{ height: `${win}%`, [orientation === "w" ? "bottom" : "top"]: 0 }} />
     </div>
   );

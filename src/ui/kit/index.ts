@@ -7,3 +7,4 @@ export * from "./viz";
 export * from "./lens-dock";
 export * from "./lens-icons";
 export * from "./stage";
+export * from "./lens-items";

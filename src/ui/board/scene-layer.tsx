@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import type { Color, Line, Mark, Scene, Tone } from "@/core/types";
+import type { Color, Line, Mark, Scene, Square, Tone } from "@/core/types";
 import { toXY } from "./geometry";
 import { easeOut } from "../motion";
 
@@ -35,16 +35,16 @@ function LineShape({ line, orientation, order, paired }: { line: Line; orientati
   const off = paired ? 11 : 0;
   const x1 = a.x * 100 + 50 - uy * off, y1 = a.y * 100 + 50 + ux * off, x2 = b.x * 100 + 50 - uy * off, y2 = b.y * 100 + 50 + ux * off;
   const arrow = line.kind === "arrow";
-  const width = arrow ? 7 + 5 * w : 5 + 3 * w;
-  const head = arrow ? 22 + 6 * w : 0;
-  const tip = len > 120 ? 27 : 22;
+  const width = arrow ? 4.5 + 5 * w : 4 + 3 * w;
+  const head = arrow ? 17 + 8 * w : 0;
+  // Heads stop at the target square's edge, so several can point at one piece without piling up on it.
+  const tip = 45 / Math.max(Math.abs(ux), Math.abs(uy), 0.01);
   const s = arrow ? 30 : 28, e = arrow ? tip + head : 20;
   const sx = x1 + ux * s, sy = y1 + uy * s, ex = x2 - ux * e, ey = y2 - uy * e;
   const t = { duration: 0.3, ease: easeOut, delay: Math.min(order * 0.025, 0.3) };
   const dashed = line.kind === "xray";
-  const op = 0.35 + 0.55 * w;
   return (
-    <motion.g initial={{ opacity: 0 }} animate={{ opacity: op }} exit={{ opacity: 0 }} transition={t}>
+    <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={t}>
       <motion.line
         x1={sx} y1={sy} x2={ex} y2={ey} stroke={c} strokeWidth={width} strokeLinecap="round"
         strokeDasharray={dashed ? "1 17" : undefined}
@@ -72,17 +72,18 @@ export function SceneUnder({ scene, orientation }: { scene?: Scene; orientation:
       </defs>
       <AnimatePresence>
         {scene?.marks.map((m, i) => <MarkShape key={`${m.kind}${m.tone}${m.square}`} mark={m} orientation={orientation} order={i} />)}
+        {scene?.lines.map((l, i) => <LineShape key={`${l.kind}${l.tone}${l.from}${l.to}`} line={l} orientation={orientation} order={i} paired={scene.lines.some((o) => o.from === l.to && o.to === l.from)} />)}
       </AnimatePresence>
     </svg>
   );
 }
 
-export function SceneOver({ scene, orientation }: { scene?: Scene; orientation: Color }) {
+/** Counts such as "2 v 1" appear only for the square being pointed at. */
+export function SceneOver({ scene, orientation, at }: { scene?: Scene; orientation: Color; at: Square | null }) {
   return (
     <svg viewBox="0 0 800 800" aria-hidden className="pointer-events-none absolute inset-0 size-full">
       <AnimatePresence>
-        {scene?.lines.map((l, i) => <LineShape key={`${l.kind}${l.tone}${l.from}${l.to}`} line={l} orientation={orientation} order={i} paired={scene.lines.some((o) => o.from === l.to && o.to === l.from)} />)}
-        {scene?.marks.filter((m) => m.label).map((m) => {
+        {scene?.marks.filter((m) => m.label && m.square === at).map((m) => {
           const { x, y } = toXY(m.square, orientation);
           const width = 14 + m.label!.length * 9.5;
           return (

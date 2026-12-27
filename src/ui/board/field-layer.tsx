@@ -37,13 +37,13 @@ void main(){
   float s = field(uv)*1.35;
   float m = clamp(abs(s),0.0,1.0);
   vec3 c = s>0.0 ? mine : theirs;
-  float body = smoothstep(0.04,1.0,m)*0.52;
-  float bands = abs(s)*6.0;
+  float body = smoothstep(0.04,1.0,m)*0.36;
+  float bands = abs(s)*5.0;
   float w = fwidth(bands);
   float d = abs(fract(bands-0.5)-0.5);
   float iso = (1.0-smoothstep(w*0.6,w*1.7,d))*smoothstep(0.08,0.22,m);
   float grain = (hash(gl_FragCoord.xy)-0.5)*0.035;
-  float a = clamp(body + iso*0.4 + grain*step(0.05,m), 0.0, 0.92)*alpha;
+  float a = clamp(body + iso*0.24 + grain*step(0.05,m), 0.0, 0.92)*alpha;
   vec3 lineCol = mix(c*0.72, mix(c,vec3(1.0),0.35), dark);
   vec3 col = mix(c, lineCol, iso*0.65);
   gl_FragColor = vec4(col*a, a);
@@ -66,7 +66,7 @@ export function FieldLayer({
   reduced?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ now: new Float32Array(64), from: new Float32Array(64), to: new Float32Array(64), start: 0, alpha: 0, alphaTo: 0, origin: 27 });
+  const state = useRef({ now: new Float32Array(64), from: new Float32Array(64), to: new Float32Array(64), start: 0, alpha: 0, alphaFrom: 0, alphaTo: 0, alphaStart: 0, origin: 27 });
   const kick = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -105,8 +105,9 @@ export function FieldLayer({
         s.now[i] = s.from[i] + (s.to[i] - s.from[i]) * e;
         if (k < 1) busy = true;
       }
-      const da = s.alphaTo - s.alpha;
-      if (Math.abs(da) > 0.005) { s.alpha += da * 0.2; busy = true; } else s.alpha = s.alphaTo;
+      const ka = Math.min(1, Math.max(0, (t - s.alphaStart) / 150));
+      s.alpha = s.alphaFrom + (s.alphaTo - s.alphaFrom) * ka;
+      if (ka < 1) busy = true;
       const css = getComputedStyle(canvas);
       gl.uniform1fv(U.v, s.now);
       gl.uniform3fv(U.mine, hex(css.getPropertyValue("--mine")));
@@ -129,8 +130,8 @@ export function FieldLayer({
 
   useEffect(() => {
     const s = state.current;
-    s.alphaTo = visible && field ? 1 : 0;
-    if (reduced) s.alpha = s.alphaTo;
+    const want = visible && field ? 1 : 0;
+    if (want !== s.alphaTo) { s.alphaFrom = s.alpha; s.alphaTo = want; s.alphaStart = reduced ? -1e9 : performance.now(); }
     if (field) {
       const appearing = s.alpha < 0.02;
       s.from.set(s.now);

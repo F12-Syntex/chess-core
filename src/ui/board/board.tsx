@@ -90,6 +90,7 @@ export function Board({
   const [selected, setSelected] = useState<Square | null>(null);
   const [promo, setPromo] = useState<{ from: Square; to: Square } | null>(null);
   const [drag, setDrag] = useState<{ id: number; from: Square; x: number; y: number; moved: boolean } | null>(null);
+  const [over, setOver] = useState<Square | null>(null);
   const [instant, setInstant] = useState<Square | null>(null);
   const [cursor, setCursor] = useState<Square>(orientation === "w" ? "e2" : "e7");
   useEffect(() => { setSelected(null); setPromo(null); setDrag(null); }, [fen]);
@@ -148,6 +149,7 @@ export function Board({
     } else setSelected(null);
   };
   const onPointerMove = (e: React.PointerEvent) => {
+    if (scene?.marks.some((m) => m.label)) { const at = squareAt(e); if (at !== over) setOver(at); }
     if (!drag) return;
     const r = root.current!.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -192,6 +194,7 @@ export function Board({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={() => setDrag(null)}
+      onPointerLeave={() => setOver(null)}
       onKeyDown={interactive ? onKeyDown : undefined}
       data-board
       className={cn(
@@ -238,7 +241,7 @@ export function Board({
         );
       })}
 
-      <SceneOver scene={scene} orientation={orientation} />
+      <SceneOver scene={scene} orientation={orientation} at={over} />
       {[...targets].map(([sq, capture]) => (
         <Cell key={sq} sq={sq} orientation={orientation} className="grid place-items-center">
           <span className={capture ? "size-[88%] rounded-full border-[5px] border-ink/28" : "size-[26%] rounded-full bg-ink/28"} />
@@ -293,9 +296,9 @@ function Coordinates({ orientation }: { orientation: Color }) {
   const files = orientation === "w" ? "abcdefgh" : "hgfedcba";
   const ranks = orientation === "w" ? "87654321" : "12345678";
   return (
-    <div aria-hidden className="tnum pointer-events-none absolute inset-0 text-[max(10px,1.5cqw)] font-semibold">
+    <div aria-hidden className="tnum pointer-events-none absolute inset-0 text-[max(10.5px,1.6cqw)] font-semibold">
       {[...files].map((f, i) => (
-        <span key={f} className="absolute bottom-[0.6%]" style={{ left: `${i * 12.5 + 11}%`, color: i % 2 ? "var(--sq-coord-light)" : "var(--sq-coord-dark)", transform: "translateX(-50%)", lineHeight: 1 }}>{f}</span>
+        <span key={f} className="absolute bottom-[0.6%]" style={{ left: `${i * 12.5 + 11.8}%`, color: i % 2 ? "var(--sq-coord-light)" : "var(--sq-coord-dark)", transform: "translateX(-50%)", lineHeight: 1 }}>{f}</span>
       ))}
       {[...ranks].map((r, i) => (
         <span key={r} className="absolute left-[0.8%]" style={{ top: `${i * 12.5 + 0.9}%`, color: i % 2 ? "var(--sq-coord-dark)" : "var(--sq-coord-light)", lineHeight: 1 }}>{r}</span>

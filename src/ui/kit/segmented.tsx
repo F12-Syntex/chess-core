@@ -30,7 +30,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
     <div role="radiogroup" aria-label={label} className={cn("relative inline-block rounded-[12px] bg-well p-[3px] shadow-[inset_0_0_0_1px_var(--line)]", className)}>
       <div className="relative grid" style={{ gridTemplateColumns: template }}>
         {options.map((o) => <span key={o.value} aria-hidden className={cn(seg, "text-ink-2")}>{o.label}</span>)}
-        <motion.div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-[9px] bg-raised shadow-card" style={{ width: `${100 / n}%`, x: thumb }}>
+        <motion.div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-[9px] bg-thumb shadow-card" style={{ width: `${100 / n}%`, x: thumb }}>
           <motion.div className="absolute inset-0" style={{ x: mask }}>
             <div className="absolute inset-y-0 left-0 grid" style={{ width: `${n * 100}%`, gridTemplateColumns: template }}>
               {options.map((o) => <span key={o.value} className={cn(seg, "text-ink")}>{o.label}</span>)}

@@ -14,6 +14,7 @@
   --sheet: #ffffff;
   --raised: #ffffff;
   --well: #f4f5f7;
+  --thumb: #ffffff;
   --hover: rgb(22 24 29 / 0.05);
   --press: rgb(22 24 29 / 0.09);
   --line: rgb(22 24 29 / 0.09);
@@ -36,8 +37,8 @@
 
   --sq-light: #eceef1;
   --sq-dark: #c3cad3;
-  --sq-coord-light: #7c8592;
-  --sq-coord-dark: #f7f8fa;
+  --sq-coord-light: #656d79;
+  --sq-coord-dark: #4a515c;
   --last-move: rgb(22 24 29 / 0.1);
 
   --shadow-sheet: 0 0 0 1px rgb(22 24 29 / 0.05), 0 1px 2px rgb(22 24 29 / 0.04), 0 8px 28px -12px rgb(22 24 29 / 0.12);
@@ -53,6 +54,7 @@
   --sheet: #17191d;
   --raised: #1f2226;
   --well: #1d2024;
+  --thumb: #353a42;
   --hover: rgb(255 255 255 / 0.06);
   --press: rgb(255 255 255 / 0.1);
   --line: rgb(255 255 255 / 0.09);
@@ -75,8 +77,8 @@
 
   --sq-light: #9aa2ae;
   --sq-dark: #6b7481;
-  --sq-coord-light: #474e59;
-  --sq-coord-dark: #c9ced6;
+  --sq-coord-light: #2c3139;
+  --sq-coord-dark: #ffffff;
   --last-move: rgb(255 255 255 / 0.18);
 
   --shadow-sheet: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.5);
@@ -93,6 +95,7 @@
   --color-sheet: var(--sheet);
   --color-raised: var(--raised);
   --color-well: var(--well);
+  --color-thumb: var(--thumb);
   --color-hover: var(--hover);
   --color-press: var(--press);
   --color-line: var(--line);
